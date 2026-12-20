@@ -5,7 +5,9 @@ import {
   useEffect,
   useState,
 } from "react";
+import { useRouter } from "next/router";
 import getProfileFromDatabase from "@/lib/db/profiles/getProfile";
+import formatLocalizedRoute from "@/utils/navigation/formatLocalizedRoute";
 import type { Profile } from "@/types/profile";
 
 type ProfileContextType = {
@@ -19,6 +21,7 @@ const ProfileContext = createContext<ProfileContextType | undefined>(undefined);
 export const ProfileProvider = ({ children }: PropsWithChildren) => {
   const [profile, setProfile] = useState<Profile | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(true);
+  const router = useRouter();
 
   const loadProfile = async () => {
     setIsLoading(true);
@@ -27,6 +30,18 @@ export const ProfileProvider = ({ children }: PropsWithChildren) => {
       if (uuid) {
         const profileData = await getProfileFromDatabase(uuid);
         setProfile(profileData);
+
+        // The stored default profile no longer exists (e.g. database was
+        // cleared): forget it and start the onboarding again.
+        if (!profileData) {
+          void window.ipc.removeDefaultProfileUUID();
+          void router.replace(
+            formatLocalizedRoute({
+              locale: (router.query.locale as string | undefined) ?? "en",
+              route: "/profileSetupIntro",
+            }),
+          );
+        }
       } else {
         setProfile(undefined);
       }
