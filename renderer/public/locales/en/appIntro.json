@@ -1,5 +1,15 @@
 {
   "welcomeTitle": "Welcome to {{APP_NAME}}!",
-  "welcomeText": "Whether it's an exciting 501 match or a training round of \"Around the Clock\" - {{APP_NAME}} is your perfect companion for darts. Game on!",
-  "startIntro": "Start now"
+  "welcomeText": "A name is enough, everything else can be added later in your profile.",
+  "startIntro": "Let's go",
+  "nameLabel": "What's your name?",
+  "namePlaceholder": "Your player name",
+  "nameRequired": "Enter a name.",
+  "languageLabel": "Language",
+  "designLabel": "Design",
+  "design": {
+    "auto": "System",
+    "light": "Light",
+    "dark": "Dark"
+  }
 }

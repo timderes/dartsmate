@@ -9,6 +9,8 @@
     "idle": "Looking for updates..."
   },
   "downloadUpdate": "Download Update",
+  "later": "Later",
+  "continueWithoutUpdate": "Continue without update",
   "installUpdate": "Install Update",
   "closeUpdaterWithSeconds": "Close ({{SECONDS}})"
 }

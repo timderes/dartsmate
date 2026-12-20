@@ -1,5 +1,5 @@
 import { useUpdater } from "@/contexts/UpdaterContext";
-import { Button } from "@mantine/core";
+import { Button, Group } from "@mantine/core";
 import log from "electron-log/renderer";
 import { useTranslation } from "next-i18next/pages";
 import { useEffect, useState } from "react";
@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
  * Seconds to wait before automatically closing the updater
  * window when the app is up to date.
  */
-const AUTO_CLOSE_COUNTDOWN_SECONDS = 10;
+const AUTO_CLOSE_COUNTDOWN_SECONDS = 3;
 
 const UpdaterActionButtons = () => {
   const { status, downloaded } = useUpdater();
@@ -42,15 +42,25 @@ const UpdaterActionButtons = () => {
   // If an update is available, show a button to start downloading the update
   if (status === "available") {
     return (
-      <Button
-        onClick={() => {
-          window.ipc.startDownload().catch((err) => {
-            log.error("Failed to start update download:", err);
-          });
-        }}
-      >
-        {t("updater:downloadUpdate")}
-      </Button>
+      <Group>
+        <Button
+          onClick={() => {
+            window.ipc.startDownload().catch((err) => {
+              log.error("Failed to start update download:", err);
+            });
+          }}
+        >
+          {t("updater:downloadUpdate")}
+        </Button>
+        <Button
+          variant="default"
+          onClick={() => {
+            window.ipc.destroyUpdaterWindow();
+          }}
+        >
+          {t("updater:later")}
+        </Button>
+      </Group>
     );
   }
 
@@ -76,6 +86,19 @@ const UpdaterActionButtons = () => {
         }}
       >
         {t("updater:closeUpdaterWithSeconds", { SECONDS: autoCloseSeconds })}
+      </Button>
+    );
+  }
+
+  // On errors the user must be able to continue without an update
+  if (status === "error") {
+    return (
+      <Button
+        onClick={() => {
+          window.ipc.destroyUpdaterWindow();
+        }}
+      >
+        {t("updater:continueWithoutUpdate")}
       </Button>
     );
   }

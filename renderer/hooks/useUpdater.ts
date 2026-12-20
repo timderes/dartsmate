@@ -5,6 +5,24 @@ import log from "electron-log/renderer";
 import { useMounted } from "@mantine/hooks";
 
 /**
+ * Reduces an unknown error payload to a short, readable message.
+ */
+const getErrorMessage = (data: unknown): string => {
+  if (typeof data === "string" && data.trim()) return data.trim();
+  if (data instanceof Error && data.message) return data.message;
+  if (
+    typeof data === "object" &&
+    data !== null &&
+    "message" in data &&
+    typeof data.message === "string" &&
+    data.message.trim()
+  ) {
+    return data.message.trim();
+  }
+  return "Unknown error";
+};
+
+/**
  * Hook to manage the application update process.
  */
 const useUpdater = () => {
@@ -55,7 +73,7 @@ const useUpdater = () => {
 
         case "error":
           setStatus("error");
-          setError(data ? JSON.stringify(data, null, 2) : "Unknown error");
+          setError(getErrorMessage(data));
           break;
 
         default:
@@ -67,7 +85,7 @@ const useUpdater = () => {
     window.ipc.checkForAppUpdate().catch((err) => {
       log.error("Failed to check for app update:", err);
       setStatus("error");
-      setError(JSON.stringify(err, null, 2));
+      setError(getErrorMessage(err));
     });
 
     return () => {

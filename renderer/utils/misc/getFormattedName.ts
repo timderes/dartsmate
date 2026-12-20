@@ -6,7 +6,7 @@ import type { Profile } from "@/types/profile";
  * @returns {string} The formatted full name as "firstName lastName".
  */
 const getFormattedName = (name: Profile["name"]): string => {
-  return `${name.firstName} ${name.lastName}`;
+  return `${name.firstName} ${name.lastName}`.trim();
 };
 
 export default getFormattedName;

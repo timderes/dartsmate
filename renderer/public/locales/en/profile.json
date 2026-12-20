@@ -84,7 +84,7 @@
     "text": "Are you sure you want to cancel profile creation? All changes will be lost."
   },
   "formError": {
-    "toShort": "The {{FIELD}} must be at least {{CHARS}} characters long."
+    "toShort": "The {{FIELD_NAME}} must be at least {{CHARS}} characters long."
   },
   "resetProfileStatisticsConfirmModal": {
     "title": "Reset statistics for {{FIRST_NAME}}?",

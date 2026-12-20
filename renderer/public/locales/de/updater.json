@@ -9,6 +9,8 @@
     "idle": "Suche nach Updates..."
   },
   "downloadUpdate": "Update herunterladen",
+  "later": "Später",
+  "continueWithoutUpdate": "Ohne Update fortfahren",
   "installUpdate": "Update installieren",
   "closeUpdaterWithSeconds": "Schließen ({{SECONDS}})"
 }
