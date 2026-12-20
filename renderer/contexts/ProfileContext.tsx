@@ -35,6 +35,8 @@ export const ProfileProvider = ({ children }: PropsWithChildren) => {
         // cleared): forget it and start the onboarding again.
         if (!profileData) {
           void window.ipc.removeDefaultProfileUUID();
+          // The small updater window must close first; the main window redirects instead.
+          if (router.pathname.includes("/splash/")) return;
           void router.replace(
             formatLocalizedRoute({
               locale: (router.query.locale as string | undefined) ?? "en",

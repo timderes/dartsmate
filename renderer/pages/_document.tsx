@@ -15,7 +15,8 @@ const CONTENT_SECURITY_POLICY = [
   "style-src 'self' app: 'unsafe-inline'",
   "img-src 'self' app: data: blob:",
   "font-src 'self' app: data:",
-  "connect-src 'self' app:",
+  // wss: is needed for the multiplayer signaling relays; narrow it down once the relays are fixed.
+  "connect-src 'self' app: wss:",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self' app:",

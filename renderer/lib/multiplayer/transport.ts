@@ -21,13 +21,19 @@ export const createFakeTransportPair = (
   guestIds: string[] = ["guest"],
 ): {
   host: Transport;
-  guests: Record<string, Transport & { drop: () => void }>;
+  guests: Record<
+    string,
+    Transport & { drop: () => void; dropHost: () => void }
+  >;
 } => {
   const hostHandlers: Handlers = { message: [], leave: [] };
   const guestHandlers: Record<string, Handlers> = {};
   const clone = (m: unknown): unknown => JSON.parse(JSON.stringify(m));
 
-  const guests: Record<string, Transport & { drop: () => void }> = {};
+  const guests: Record<
+    string,
+    Transport & { drop: () => void; dropHost: () => void }
+  > = {};
   for (const id of guestIds) {
     const handlers: Handlers = { message: [], leave: [] };
     guestHandlers[id] = handlers;
@@ -41,6 +47,7 @@ export const createFakeTransportPair = (
       onPeerJoin: () => undefined,
       close: () => undefined,
       drop: () => hostHandlers.leave.forEach((h) => h(id)),
+      dropHost: () => handlers.leave.forEach((h) => h("host")),
     };
   }
 

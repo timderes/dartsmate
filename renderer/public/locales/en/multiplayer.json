@@ -1,8 +1,14 @@
 {
   "title": "Multiplayer",
   "subtitle": "Play with one other person over the internet. Only your username and color are sent.",
-  "host": { "title": "Create room", "text": "You are the host" },
-  "join": { "title": "Join room", "text": "With a 6-digit code" },
+  "host": {
+    "title": "Create room",
+    "text": "You are the host"
+  },
+  "join": {
+    "title": "Join room",
+    "text": "With a 6-digit code"
+  },
   "privacy": "No account and no own server. Your real name is never sent.",
   "hosting": {
     "code": "Your code",
@@ -41,5 +47,11 @@
     "waitingFor": "{{NAME}} is throwing",
     "finished": "The match is over",
     "leave": "Leave room"
+  },
+  "notice": {
+    "opponentLeft": "{{NAME}} left the match.",
+    "opponentLost": "The connection to {{NAME}} was lost. They can rejoin the room.",
+    "hostClosed": "The host closed the room.",
+    "hostLost": "The connection to the host was lost."
   }
 }

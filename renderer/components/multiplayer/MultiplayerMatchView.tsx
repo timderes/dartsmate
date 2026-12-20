@@ -18,6 +18,8 @@ type MultiplayerMatchViewProps = {
   snapshot: MatchSnapshot;
   myUuid: string;
   onIntent: (intent: Intent) => void;
+  /** True while the connection is down or the opponent is gone: no input possible. */
+  locked?: boolean;
   onLeave: () => void;
 };
 
@@ -26,12 +28,13 @@ const MultiplayerMatchView = ({
   snapshot,
   myUuid,
   onIntent,
+  locked = false,
   onLeave,
 }: MultiplayerMatchViewProps) => {
   const { t } = useTranslation();
   const current = snapshot.players[snapshot.currentPlayerIndex];
   const finished = snapshot.matchStatus === "finished";
-  const isMyTurn = !finished && current?.uuid === myUuid;
+  const isMyTurn = !finished && !locked && current?.uuid === myUuid;
   const winner = snapshot.players.find((p) => p.isWinner);
 
   return (

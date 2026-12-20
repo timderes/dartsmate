@@ -81,11 +81,21 @@ export type MatchSnapshot = {
 
 export type GuestMessage =
   | { v: number; type: "join"; profile: PublicProfile }
-  | { v: number; type: "intent"; turnId: number; intent: Intent };
+  | { v: number; type: "intent"; turnId: number; intent: Intent }
+  /** Guest leaves on purpose. */
+  | { v: number; type: "leave" }
+  /** Heartbeat. The host answers with `pong`. */
+  | { v: number; type: "ping" }
+  /** Guest noticed it missed a snapshot and asks for the current one. */
+  | { v: number; type: "sync" };
 
 export type HostMessage =
   | { v: number; type: "joined"; seat: number }
   | { v: number; type: "rejected"; reason: RejectReason }
+  /** Heartbeat answer. `seq` lets the guest notice a missed snapshot. */
+  | { v: number; type: "pong"; seq: number }
+  /** The host closed the room on purpose. */
+  | { v: number; type: "closed" }
   | {
       v: number;
       type: "snapshot";
@@ -162,6 +172,8 @@ export const parseGuestMessage = (value: unknown): GuestMessage | undefined => {
       return undefined;
     return { v: value.v, type: "intent", turnId: value.turnId, intent };
   }
+  if (value.type === "leave" || value.type === "ping" || value.type === "sync")
+    return { v: value.v, type: value.type };
   return undefined;
 };
 
@@ -172,6 +184,12 @@ export const parseHostMessage = (value: unknown): HostMessage | undefined => {
   if (value.type === "joined") {
     return isInt(value.seat, 0, 64)
       ? { v: value.v, type: "joined", seat: value.seat }
+      : undefined;
+  }
+  if (value.type === "closed") return { v: value.v, type: "closed" };
+  if (value.type === "pong") {
+    return isInt(value.seq, 0, Number.MAX_SAFE_INTEGER)
+      ? { v: value.v, type: "pong", seq: value.seq }
       : undefined;
   }
   if (value.type === "rejected") {

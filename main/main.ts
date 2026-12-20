@@ -22,7 +22,12 @@ if (IS_APP_RUNNING_IN_PRODUCTION_MODE) {
     return path.join(app.getPath("logs"), `${sessionId}.log`);
   };
 } else {
-  app.setPath("userData", `${app.getPath("userData")} (development)`);
+  // DARTSMATE_INSTANCE lets a second dev instance use its own data, e.g. to test multiplayer.
+  const instance = process.env.DARTSMATE_INSTANCE;
+  app.setPath(
+    "userData",
+    `${app.getPath("userData")} (development${instance ? ` ${instance}` : ""})`,
+  );
 }
 
 void (async () => {

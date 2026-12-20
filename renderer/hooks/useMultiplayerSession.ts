@@ -3,6 +3,7 @@ import { v4 as getUUID } from "uuid";
 import type { GameState } from "@/types/GameState";
 import type { Profile } from "@/types/profile";
 import createMatchPlayer from "@/lib/lobby/createMatchPlayer";
+import saveMatchResult from "@/lib/db/matches/saveMatchResult";
 import { createGuest, type MultiplayerGuest } from "@/lib/multiplayer/guest";
 import { createHost, type MultiplayerHost } from "@/lib/multiplayer/host";
 import type {
@@ -23,6 +24,11 @@ import type { Transport } from "@/lib/multiplayer/transport";
 import { APP_VERSION } from "@/utils/constants";
 
 export type SessionPhase = "menu" | "hosting" | "joining" | "playing" | "ended";
+
+/** Something the player should be told about the connection. */
+export type SessionNotice =
+  | { kind: "opponentLeft" | "opponentLost"; name: string }
+  | { kind: "hostClosed" | "hostLost" };
 
 export type PendingJoin = {
   profile: PublicProfile;
@@ -93,6 +99,7 @@ export const useMultiplayerSession = () => {
   const [snapshot, setSnapshot] = useState<MatchSnapshot | undefined>();
   const [rejection, setRejection] = useState<RejectReason | undefined>();
   const [myUuid, setMyUuid] = useState("");
+  const [notice, setNotice] = useState<SessionNotice | undefined>();
 
   const transportRef = useRef<Transport | undefined>(undefined);
   const hostRef = useRef<MultiplayerHost | undefined>(undefined);
@@ -100,9 +107,9 @@ export const useMultiplayerSession = () => {
   const turnStartRef = useRef(Date.now());
 
   const leave = useCallback(() => {
-    hostRef.current?.close();
-    guestRef.current?.close();
-    transportRef.current?.close();
+    // Tell the other side first, so it knows this was on purpose.
+    hostRef.current?.closeRoom();
+    guestRef.current?.leave();
     hostRef.current = undefined;
     guestRef.current = undefined;
     transportRef.current = undefined;
@@ -111,6 +118,7 @@ export const useMultiplayerSession = () => {
     setSnapshot(undefined);
     setPendingJoin(undefined);
     setRejection(undefined);
+    setNotice(undefined);
   }, []);
 
   useEffect(() => leave, [leave]);
@@ -142,6 +150,16 @@ export const useMultiplayerSession = () => {
             },
           });
         }),
+      onPlayerGone: (uuid, reason) => {
+        const name =
+          hostRef.current?.getState().players.find((p) => p.uuid === uuid)
+            ?.username ?? "";
+        setNotice({
+          kind: reason === "left" ? "opponentLeft" : "opponentLost",
+          name,
+        });
+      },
+      onPlayerSeated: () => setNotice(undefined),
       onStateChange: (state) => {
         turnStartRef.current = Date.now();
         setSnapshot(toSnapshot(state));
@@ -175,11 +193,15 @@ export const useMultiplayerSession = () => {
         transport,
         profile: toPublicProfile(profile),
         onSnapshot: (next) => {
+          setRejection(undefined);
           setSnapshot(next);
           setPhase(next.matchStatus === "undefined" ? "joining" : "playing");
         },
         onRejected: (reason) => {
           setRejection(reason);
+        },
+        onHostGone: (reason) => {
+          setNotice({ kind: reason === "closed" ? "hostClosed" : "hostLost" });
         },
       });
       transport.onPeerJoin(() => guest.join());
@@ -201,7 +223,24 @@ export const useMultiplayerSession = () => {
 
   const matchEnded = snapshot?.matchStatus === "finished";
   useEffect(() => {
-    if (matchEnded) setPhase("ended");
+    if (!matchEnded) return;
+    setPhase("ended");
+    // Only the host has the full match data, so only the host saves it.
+    const host = hostRef.current;
+    if (!host) return;
+    const state = host.getState();
+    void saveMatchResult({
+      appVersion: state.appVersion,
+      createdAt: state.createdAt,
+      initialScore: state.initialScore,
+      matchCheckout: state.matchCheckout,
+      matchStatus: "finished",
+      players: state.players,
+      updatedAt: Date.now(),
+      uuid: state.uuid,
+      legs: state.legs,
+      sets: state.sets,
+    }).catch((err: unknown) => console.error("Saving match failed", err));
   }, [matchEnded]);
 
   return {
@@ -212,6 +251,7 @@ export const useMultiplayerSession = () => {
     pendingJoin,
     snapshot,
     rejection,
+    notice,
     myUuid,
     startHosting,
     startMatch,

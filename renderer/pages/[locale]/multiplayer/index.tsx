@@ -34,6 +34,12 @@ const MultiplayerPage = () => {
     ? t(`multiplayer:rejected.${session.rejection}`)
     : undefined;
 
+  const noticeText = session.notice
+    ? t(`multiplayer:notice.${session.notice.kind}`, {
+        NAME: "name" in session.notice ? session.notice.name : "",
+      })
+    : undefined;
+
   const renderBody = () => {
     if (!profile) {
       return <Alert>{t("multiplayer:joining.noProfile")}</Alert>;
@@ -45,6 +51,7 @@ const MultiplayerPage = () => {
           snapshot={session.snapshot}
           myUuid={session.myUuid}
           onIntent={session.sendIntent}
+          locked={session.notice !== undefined}
           onLeave={session.leave}
         />
       );
@@ -56,6 +63,7 @@ const MultiplayerPage = () => {
           snapshot={session.snapshot}
           myUuid={session.myUuid}
           onIntent={session.sendIntent}
+          locked={session.notice !== undefined}
           onLeave={() => {
             session.leave();
             setView("menu");
@@ -228,6 +236,12 @@ const MultiplayerPage = () => {
       <PageHeader title={t("multiplayer:title")}>
         {t("multiplayer:subtitle")}
       </PageHeader>
+      {(noticeText ??
+        (session.phase === "playing" ? rejectionText : undefined)) && (
+        <Alert color="orange" mb="md">
+          {noticeText ?? rejectionText}
+        </Alert>
+      )}
       {renderBody()}
     </DefaultLayout>
   );

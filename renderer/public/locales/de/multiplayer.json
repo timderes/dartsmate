@@ -1,8 +1,14 @@
 {
   "title": "Mehrspieler",
   "subtitle": "Spiele mit einer zweiten Person über das Internet. Nur Spielername und Farbe werden übertragen.",
-  "host": { "title": "Raum erstellen", "text": "Du bist Gastgeber" },
-  "join": { "title": "Raum beitreten", "text": "Mit 6-stelligem Code" },
+  "host": {
+    "title": "Raum erstellen",
+    "text": "Du bist Gastgeber"
+  },
+  "join": {
+    "title": "Raum beitreten",
+    "text": "Mit 6-stelligem Code"
+  },
   "privacy": "Ohne Konto und ohne eigenen Server. Dein echter Name wird nicht übertragen.",
   "hosting": {
     "code": "Dein Code",
@@ -41,5 +47,11 @@
     "waitingFor": "{{NAME}} ist dran",
     "finished": "Das Spiel ist beendet",
     "leave": "Raum verlassen"
+  },
+  "notice": {
+    "opponentLeft": "{{NAME}} hat das Spiel verlassen.",
+    "opponentLost": "Die Verbindung zu {{NAME}} ist abgebrochen. Er oder sie kann dem Raum erneut beitreten.",
+    "hostClosed": "Der Gastgeber hat den Raum geschlossen.",
+    "hostLost": "Die Verbindung zum Gastgeber ist abgebrochen."
   }
 }
