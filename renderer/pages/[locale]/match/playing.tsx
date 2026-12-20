@@ -39,6 +39,7 @@ import OnlyControlsLayout from "@/components/layouts/OnlyControlsLayout";
 import ProfileAvatar from "@/components/content/ProfileAvatar";
 import { useDartGame } from "@/hooks/useDartGame";
 import { useBotDriver } from "@/hooks/useBotDriver";
+import { getBot } from "@/lib/bots/bots";
 import saveMatchResult from "@/lib/db/matches/saveMatchResult";
 import getMatchWinner from "@/lib/playing/getMatchWinner";
 import { DARTBOARD_ZONES, THROWS_PER_ROUND } from "@/utils/constants";
@@ -212,6 +213,17 @@ const PlayingPage: NextPage = () => {
                           {t("match:startingPlayer")}
                         </Badge>
                       </Tooltip>
+                    ) : undefined}
+                    {getBot(player.uuid) ? (
+                      <Badge
+                        size="sm"
+                        variant="light"
+                        pos="absolute"
+                        right={16}
+                        top={player.isWinner ? 96 : 48}
+                      >
+                        {t("match:bot")}
+                      </Badge>
                     ) : undefined}
                     {player.isWinner ? (
                       <Tooltip

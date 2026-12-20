@@ -18,6 +18,20 @@ describe("bot calibration", () => {
       expect(avgs[i]).toBeGreaterThan(avgs[i - 1]);
   });
 
+  it("Lukas clearly favours the 19 and its neighbours", () => {
+    const lukas = BOTS.find((b) => b.id === "bot-lukas")!;
+    const { share } = simulateBot(lukas, 200, 3);
+    expect(share([19])).toBeGreaterThan(0.25);
+    expect(share([19])).toBeGreaterThan(share([20]) * 2);
+    expect(share([19, 3, 7])).toBeGreaterThan(0.4);
+  });
+
+  it("a bot without a favourite does not drift to the 19", () => {
+    const mara = BOTS.find((b) => b.id === "bot-mara")!;
+    const { share } = simulateBot(mara, 200, 3);
+    expect(share([19])).toBeLessThan(0.12);
+  });
+
   it("difficulty follows the rating", () => {
     expect(difficultyOf(30)).toBe("easy");
     expect(difficultyOf(45)).toBe("light");

@@ -52,5 +52,6 @@
     "totalHint": "No per-field statistics with this input",
     "apply": "Apply",
     "miss": "Miss"
-  }
+  },
+  "bot": "Bot"
 }

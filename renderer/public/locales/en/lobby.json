@@ -24,6 +24,7 @@
       "light": "light",
       "medium": "medium",
       "hard": "hard"
-    }
+    },
+    "badge": "Bot"
   }
 }

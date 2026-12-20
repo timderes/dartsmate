@@ -25,6 +25,12 @@ export const planTarget = (
 ): Target => {
   if (checkout === "Double") {
     const route = DEFAULT_CHECKOUTS[scoreLeft];
+    // A player with a favourite number prefers a route that starts on it.
+    if (favoriteZone !== 20 && dartsLeft >= 2 && scoreLeft > 60) {
+      const rest = DEFAULT_CHECKOUTS[scoreLeft - 3 * favoriteZone];
+      if (rest && rest.length <= dartsLeft - 1)
+        return { zone: favoriteZone, multiplier: 3 };
+    }
     if (route && route.length <= dartsLeft) {
       const t = parseToken(route[0] ?? "");
       if (t) return t;

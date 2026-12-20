@@ -66,7 +66,11 @@ export const simulateBot = (bot: BotProfile, legs: number, seed = 1) => {
     rounds++;
     points += r.isBust ? 0 : r.roundTotal;
   }
+  const darts = s.players[0].rounds.flatMap((r) => r.throwDetails);
+  const share = (zones: number[]) =>
+    darts.filter((d) => zones.includes(d.dartboardZone)).length / darts.length;
   return {
+    share,
     average: points / rounds,
     finished: s.matchStatus === "finished",
     rounds,

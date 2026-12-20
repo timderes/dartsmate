@@ -1,10 +1,11 @@
-import { ActionIcon, Group, rem, Text, Tooltip } from "@mantine/core";
+import { ActionIcon, Badge, Group, rem, Text, Tooltip } from "@mantine/core";
 import { IconUserMinus, IconUserPlus } from "@tabler/icons-react";
 import type { Profile } from "@/types/profile";
 import ProfileAvatar from "@/components/content/ProfileAvatar";
 import getFormattedName from "@/utils/misc/getFormattedName";
 import useLobby from "@/hooks/useLobby";
 import { useTranslation } from "next-i18next/pages";
+import { getBot } from "@/lib/bots/bots";
 
 const LobbyPlayerEntry = ({
   profile,
@@ -13,7 +14,7 @@ const LobbyPlayerEntry = ({
   profile: Profile;
   subtitle?: string;
 }): React.JSX.Element => {
-  const { t } = useTranslation(["common"]);
+  const { t } = useTranslation(["common", "lobby"]);
   const { state, dispatch } = useLobby();
 
   const handleRemovePlayer = (uuid: Profile["uuid"]): void => {
@@ -35,6 +36,11 @@ const LobbyPlayerEntry = ({
         <ProfileAvatar profile={profile} src={profile.avatarImage} size="lg" />
         <Text>
           {getFormattedName(profile.name)}{" "}
+          {getBot(profile.uuid) ? (
+            <Badge size="xs" variant="light" ml={4}>
+              {t("lobby:bots.badge")}
+            </Badge>
+          ) : undefined}
           <Text component="span" c="dimmed" display="block" size="xs">
             {subtitle ?? profile.username}
           </Text>
