@@ -119,6 +119,7 @@ const ProfileSetupIntroPage: NextPage = () => {
             <TextInput
               data-autofocus
               label={t("appIntro:nameLabel")}
+              description={t("appIntro:nameDescription")}
               placeholder={t("appIntro:namePlaceholder")}
               value={username}
               error={error}
