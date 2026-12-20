@@ -157,7 +157,10 @@ export const gameReducer = (
 
       // 2. Check Bust
       const newScoreLeft = currentPlayer.scoreLeft - totalRoundScore;
-      const bust = isBust(state.matchCheckout, newScoreLeft);
+      // Reaching 0 without a valid checkout dart is a bust as well
+      const bust =
+        !isLegWinner &&
+        (newScoreLeft === 0 || isBust(state.matchCheckout, newScoreLeft));
 
       // 3. Prepare Round Data
       // Fill empty slots if less than 3 throws (unless won)

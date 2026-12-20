@@ -6,8 +6,8 @@ import type { Profile } from "@/types/profile";
 const lowerCasedAppName = APP_NAME.toLowerCase();
 
 class DartsMateDatabase extends Dexie {
-  matches!: EntityTable<Match>;
-  profiles!: EntityTable<Profile>;
+  matches!: EntityTable<Match, "uuid">;
+  profiles!: EntityTable<Profile, "uuid">;
 
   constructor() {
     super(lowerCasedAppName);

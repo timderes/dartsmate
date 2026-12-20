@@ -28,14 +28,12 @@ import { useRouter } from "next/router";
 import { modals } from "@mantine/modals";
 import { IconCrown, IconEraser, IconPlayerPlay } from "@tabler/icons-react";
 import log from "electron-log/renderer";
-import type { Player } from "@/types/match";
+import type { Match } from "@/types/match";
 import OnlyControlsLayout from "@/components/layouts/OnlyControlsLayout";
 import ProfileAvatar from "@/components/content/ProfileAvatar";
 import { useDartGame } from "@/hooks/useDartGame";
-import addMatchToDatabase from "@/lib/db/matches/addMatch";
-import updateProfileFromDatabase from "@/lib/db/profiles/updateProfile";
+import saveMatchResult from "@/lib/db/matches/saveMatchResult";
 import getMatchWinner from "@/lib/playing/getMatchWinner";
-import updatePlayerStatistics from "@/lib/playing/player/updatePlayerStatistics";
 import { DARTBOARD_ZONES, THROWS_PER_ROUND } from "@/utils/constants";
 import getFormattedName from "@/utils/misc/getFormattedName";
 import SharedConfirmModalProps from "@/utils/modals/sharedConfirmModalProps";
@@ -110,22 +108,7 @@ const PlayingPage: NextPage = () => {
       onConfirm: () => {
         actions.abortMatch();
         // Persist the aborted state
-        void addMatchToDatabase({
-          appVersion: state.appVersion,
-          createdAt: state.createdAt,
-          initialScore: state.initialScore,
-          matchCheckout: state.matchCheckout,
-          matchStatus: "aborted",
-          players: state.players,
-          updatedAt: Date.now(),
-          uuid: state.uuid,
-          legs: state.legs,
-          sets: state.sets,
-        });
-
-        players.forEach((player) => {
-          handleUpdatePlayerStatistics(player);
-        });
+        handleSaveMatch("aborted");
 
         void router.push(`/${locale}/match/view`);
       },
@@ -133,45 +116,31 @@ const PlayingPage: NextPage = () => {
     });
 
   const handleFinishedMatch = (): void => {
-    void addMatchToDatabase({
+    handleSaveMatch("finished");
+
+    void router.push(`/${locale}/match/view`);
+  };
+
+  const handleSaveMatch = (status: Match["matchStatus"]): void => {
+    saveMatchResult({
       appVersion: state.appVersion,
       createdAt: state.createdAt,
       initialScore: state.initialScore,
       matchCheckout: state.matchCheckout,
-      matchStatus: "finished",
+      matchStatus: status,
       players: state.players,
       updatedAt: Date.now(),
       uuid: state.uuid,
       legs: state.legs,
       sets: state.sets,
-    });
-
-    players.forEach((player) => {
-      handleUpdatePlayerStatistics(player);
-    });
-
-    void router.push(`/${locale}/match/view`);
-  };
-
-  const handleUpdatePlayerStatistics = (player: Player): void => {
-    const updatedStatistics: Player["statistics"] =
-      updatePlayerStatistics(player);
-
-    updateProfileFromDatabase(
-      {
-        statistics: {
-          ...updatedStatistics,
-        },
-      },
-      player.uuid,
-    )
+    })
       .then(() => {
-        if (player.uuid === defaultProfile?.uuid) {
+        if (players.some((player) => player.uuid === defaultProfile?.uuid)) {
           void refreshProfile();
         }
       })
       .catch((err) => {
-        log.error("Failed to update player statistics. Error:", err);
+        log.error("Failed to save the match. Error:", err);
       });
   };
 
