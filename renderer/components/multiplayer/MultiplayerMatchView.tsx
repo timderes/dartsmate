@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Badge,
   Button,
@@ -5,12 +6,15 @@ import {
   Group,
   NumberFormatter,
   Progress,
+  SegmentedControl,
   SimpleGrid,
   Stack,
   Text,
 } from "@mantine/core";
 import { IconEraser } from "@tabler/icons-react";
 import { useTranslation } from "next-i18next/pages";
+import DartboardInput from "./DartboardInput";
+import { boardTapToIntents } from "@/lib/multiplayer/boardIntents";
 import CameraPanel, { type CameraControls } from "./CameraPanel";
 import type { Intent, MatchSnapshot } from "@/lib/multiplayer/protocol";
 import { DARTBOARD_ZONES, THROWS_PER_ROUND } from "@/utils/constants";
@@ -22,7 +26,7 @@ type MultiplayerMatchViewProps = {
   /** True while the connection is down or the opponent is gone: no input possible. */
   locked?: boolean;
   onLeave: () => void;
-  camera?: CameraControls;
+  camera?: Omit<CameraControls, "myTurn" | "myName" | "opponentName">;
 };
 
 /** Shows the match for host and guest alike. Only the player on turn gets input buttons. */
@@ -38,6 +42,9 @@ const MultiplayerMatchView = ({
   const current = snapshot.players[snapshot.currentPlayerIndex];
   const finished = snapshot.matchStatus === "finished";
   const isMyTurn = !finished && !locked && current?.uuid === myUuid;
+  const [mode, setMode] = useState<"exact" | "board">("exact");
+  const me = snapshot.players.find((p) => p.uuid === myUuid);
+  const opponent = snapshot.players.find((p) => p.uuid !== myUuid);
   const winner = snapshot.players.find((p) => p.isWinner);
 
   return (
@@ -104,46 +111,71 @@ const MultiplayerMatchView = ({
                 </Text>
               ))}
             </Group>
-            <SimpleGrid cols={{ base: 4, lg: 7 }}>
-              {DARTBOARD_ZONES.map((zone) => (
-                <Button
-                  key={zone}
-                  variant="default"
-                  disabled={!isMyTurn}
-                  onClick={() => onIntent({ kind: "throw", zone })}
-                >
-                  {zone}
-                </Button>
-              ))}
-            </SimpleGrid>
-            <SimpleGrid cols={3}>
-              <Button
+            <SegmentedControl
+              value={mode}
+              onChange={(v) => setMode(v === "board" ? "board" : "exact")}
+              data={[
+                { value: "exact", label: t("multiplayer:input.exact") },
+                { value: "board", label: t("multiplayer:input.board") },
+              ]}
+            />
+            {mode === "board" ? (
+              <DartboardInput
                 disabled={!isMyTurn}
-                variant={snapshot.multiplier.double ? undefined : "default"}
-                onClick={() =>
-                  onIntent({ kind: "multiplier", which: "double" })
-                }
-              >
-                {t("match:multipliers.double")}
-              </Button>
-              <Button
-                disabled={!isMyTurn}
-                variant={snapshot.multiplier.triple ? undefined : "default"}
-                onClick={() =>
-                  onIntent({ kind: "multiplier", which: "triple" })
-                }
-              >
-                {t("match:multipliers.triple")}
-              </Button>
-              <Button
-                disabled={!isMyTurn || snapshot.matchRound.length === 0}
-                variant="default"
-                aria-label={t("match:removeThrows")}
-                onClick={() => onIntent({ kind: "undo" })}
-              >
-                <IconEraser />
-              </Button>
-            </SimpleGrid>
+                onTap={(zone, multiplier) => {
+                  for (const intent of boardTapToIntents(
+                    snapshot.multiplier,
+                    zone,
+                    multiplier,
+                  )) {
+                    onIntent(intent);
+                  }
+                }}
+              />
+            ) : (
+              <>
+                <SimpleGrid cols={{ base: 4, lg: 7 }}>
+                  {DARTBOARD_ZONES.map((zone) => (
+                    <Button
+                      key={zone}
+                      variant="default"
+                      disabled={!isMyTurn}
+                      onClick={() => onIntent({ kind: "throw", zone })}
+                    >
+                      {zone}
+                    </Button>
+                  ))}
+                </SimpleGrid>
+                <SimpleGrid cols={3}>
+                  <Button
+                    disabled={!isMyTurn}
+                    variant={snapshot.multiplier.double ? undefined : "default"}
+                    onClick={() =>
+                      onIntent({ kind: "multiplier", which: "double" })
+                    }
+                  >
+                    {t("match:multipliers.double")}
+                  </Button>
+                  <Button
+                    disabled={!isMyTurn}
+                    variant={snapshot.multiplier.triple ? undefined : "default"}
+                    onClick={() =>
+                      onIntent({ kind: "multiplier", which: "triple" })
+                    }
+                  >
+                    {t("match:multipliers.triple")}
+                  </Button>
+                  <Button
+                    disabled={!isMyTurn || snapshot.matchRound.length === 0}
+                    variant="default"
+                    aria-label={t("match:removeThrows")}
+                    onClick={() => onIntent({ kind: "undo" })}
+                  >
+                    <IconEraser />
+                  </Button>
+                </SimpleGrid>
+              </>
+            )}
             <Button
               disabled={!isMyTurn}
               onClick={() => onIntent({ kind: "nextTurn" })}
@@ -156,7 +188,14 @@ const MultiplayerMatchView = ({
           {t("multiplayer:match.leave")}
         </Button>
       </Stack>
-      {camera && <CameraPanel {...camera} />}
+      {camera && (
+        <CameraPanel
+          {...camera}
+          myTurn={current?.uuid === myUuid}
+          myName={me?.username ?? ""}
+          opponentName={opponent?.username ?? ""}
+        />
+      )}
     </Group>
   );
 };

@@ -68,5 +68,10 @@
     "turnOn": "Kamera einschalten",
     "turnOff": "Kamera ausschalten",
     "error": "Die Kamera konnte nicht gestartet werden. Prüfe, ob sie angeschlossen und nicht anderweitig in Benutzung ist."
+  },
+  "input": {
+    "exact": "Genau",
+    "board": "Dartboard",
+    "miss": "Daneben"
   }
 }

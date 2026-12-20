@@ -7,16 +7,28 @@ export type CameraControls = {
   localStream?: MediaStream;
   remoteStream?: MediaStream;
   error: boolean;
+  /** True while it is my turn: my tile is the big one. */
+  myTurn: boolean;
+  myName: string;
+  opponentName: string;
   onStart: () => void;
   onStop: () => void;
 };
 
+const tileStyle = (active: boolean) => ({
+  borderWidth: active ? 2 : 1,
+  borderColor: active ? "var(--mantine-primary-color-filled)" : undefined,
+  transition: "border-color 200ms",
+});
+
 const Video = ({
   stream,
   muted,
+  height,
 }: {
   stream?: MediaStream;
   muted?: boolean;
+  height: number;
 }) => {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
@@ -28,14 +40,20 @@ const Video = ({
       autoPlay
       playsInline
       muted={muted}
-      style={{ width: "100%", borderRadius: 8, display: "block" }}
+      style={{
+        width: "100%",
+        height,
+        objectFit: "cover",
+        borderRadius: 8,
+        display: "block",
+      }}
     />
   ) : (
     <Group
       justify="center"
       align="center"
       style={{
-        height: 90,
+        height,
         borderRadius: 8,
         background: "var(--mantine-color-default-hover)",
       }}
@@ -50,42 +68,67 @@ const CameraPanel = ({
   localStream,
   remoteStream,
   error,
+  myTurn,
+  myName,
+  opponentName,
   onStart,
   onStop,
 }: CameraControls) => {
   const { t } = useTranslation();
-  return (
-    <Stack w={200} gap="xs">
-      <Card withBorder p="xs">
-        <Video stream={remoteStream} />
-        <Text fz="xs" c="dimmed" mt={4}>
+  const remoteTile = (
+    <Card withBorder p="xs" style={tileStyle(!myTurn)}>
+      <Video stream={remoteStream} height={myTurn ? 70 : 170} />
+      <Group justify="space-between" mt={4}>
+        <Text fz="xs" fw={myTurn ? undefined : "bold"}>
+          {opponentName}
+        </Text>
+        <Text fz="xs" c="dimmed">
           {remoteStream
             ? t("multiplayer:camera.live")
             : t("multiplayer:camera.opponentOff")}
         </Text>
-      </Card>
-      <Card withBorder p="xs">
-        <Video stream={localStream} muted />
-        <Group justify="space-between" mt={4}>
-          <Text fz="xs">{t("multiplayer:camera.you")}</Text>
-          {localStream && (
-            <Badge color="red" size="xs">
-              {t("multiplayer:camera.on")}
-            </Badge>
-          )}
-        </Group>
-        <Button
-          mt={4}
-          size="compact-xs"
-          variant="light"
-          fullWidth
-          onClick={localStream ? onStop : onStart}
-        >
-          {localStream
-            ? t("multiplayer:camera.turnOff")
-            : t("multiplayer:camera.turnOn")}
-        </Button>
-      </Card>
+      </Group>
+    </Card>
+  );
+  const localTile = (
+    <Card withBorder p="xs" style={tileStyle(myTurn)}>
+      <Video stream={localStream} height={myTurn ? 170 : 70} muted />
+      <Group justify="space-between" mt={4}>
+        <Text fz="xs" fw={myTurn ? "bold" : undefined}>
+          {myName}
+        </Text>
+        {localStream && (
+          <Badge color="red" size="xs">
+            {t("multiplayer:camera.on")}
+          </Badge>
+        )}
+      </Group>
+      <Button
+        mt={4}
+        size="compact-xs"
+        variant="light"
+        fullWidth
+        onClick={localStream ? onStop : onStart}
+      >
+        {localStream
+          ? t("multiplayer:camera.turnOff")
+          : t("multiplayer:camera.turnOn")}
+      </Button>
+    </Card>
+  );
+  return (
+    <Stack w={240} gap="xs">
+      {myTurn ? (
+        <>
+          {localTile}
+          {remoteTile}
+        </>
+      ) : (
+        <>
+          {remoteTile}
+          {localTile}
+        </>
+      )}
       {error && (
         <Alert color="red" p="xs">
           {t("multiplayer:camera.error")}

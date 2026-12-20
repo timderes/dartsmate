@@ -68,5 +68,10 @@
     "turnOn": "Turn camera on",
     "turnOff": "Turn camera off",
     "error": "The camera couldn't be started. Check that it's connected and not in use elsewhere."
+  },
+  "input": {
+    "exact": "Exact",
+    "board": "Dartboard",
+    "miss": "Miss"
   }
 }
