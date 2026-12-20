@@ -3,6 +3,15 @@
   "features": "Neuigkeiten",
   "fixes": "Fehlerbehebungen",
   "versions": {
+    "0.9.0-alpha.1": {
+      "features": [
+        "Mehrspieler-Alpha: Spiele Peer-to-Peer mit einem Raumcode und Passwort. Es werden nur Benutzername und Farbe übertragen.",
+        "Du siehst jetzt, wenn Mitspielende die Partie verlassen oder die Verbindung verlieren."
+      ],
+      "fixes": [
+        "Die Update-Suche zeigt bei Fehlern jetzt eine verständliche Meldung statt technischer Details."
+      ]
+    },
     "0.8.1": {
       "fixes": [
         "Nach dem Bull-Off wird die ausgewählte Sprache jetzt korrekt beibehalten, sodass die Oberfläche nicht mehr unerwartet auf Englisch wechselt."

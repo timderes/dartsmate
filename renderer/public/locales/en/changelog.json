@@ -3,6 +3,15 @@
   "features": "What's New",
   "fixes": "Bug Fixes",
   "versions": {
+    "0.9.0-alpha.1": {
+      "features": [
+        "Multiplayer alpha: play peer-to-peer with a room code and password. Only username and color are shared.",
+        "You are now told when your opponent leaves or loses connection."
+      ],
+      "fixes": [
+        "Update errors now show a readable message instead of technical details."
+      ]
+    },
     "0.8.1": {
       "fixes": [
         "After a Bull-Off, the selected language is now correctly retained, preventing the interface from unexpectedly switching to English."

@@ -7,6 +7,7 @@ import { useHotkeys } from "@mantine/hooks";
 import sendIPC from "@/utils/ipc/send";
 import { NOTIFICATION_LIMIT } from "@/utils/constants";
 import { ProfileProvider } from "@/contexts/ProfileContext";
+import { MultiplayerProvider } from "@/contexts/MultiplayerContext";
 import LobbyProvider from "@/providers/LobbyProvider";
 
 // All packages except `@mantine/hooks` require styles imports!
@@ -45,7 +46,9 @@ const App = ({ Component, pageProps }: AppProps) => {
       <ModalsProvider>
         <ProfileProvider>
           <LobbyProvider>
-            <Component {...pageProps} />
+            <MultiplayerProvider>
+              <Component {...pageProps} />
+            </MultiplayerProvider>
           </LobbyProvider>
         </ProfileProvider>
       </ModalsProvider>

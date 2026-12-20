@@ -5,7 +5,7 @@
     "checking": "Looking for updates...",
     "downloadComplete": "Download complete! You can now install the update.",
     "downloading": "Downloading the update...",
-    "error": "Error while updating {{APP_NAME}}! ({{ERROR_MESSAGE}})",
+    "error": "Checking for updates failed. You can still start {{APP_NAME}} without updating.",
     "idle": "Looking for updates..."
   },
   "downloadUpdate": "Download Update",

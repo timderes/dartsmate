@@ -53,5 +53,11 @@
     "opponentLost": "Die Verbindung zu {{NAME}} ist abgebrochen. Er oder sie kann dem Raum erneut beitreten.",
     "hostClosed": "Der Gastgeber hat den Raum geschlossen.",
     "hostLost": "Die Verbindung zum Gastgeber ist abgebrochen."
+  },
+  "leaveConfirm": {
+    "title": "Partie verlassen?",
+    "text": "Das Spiel wird für beide Spieler beendet. Du kannst zwischendurch auch ins Menü wechseln, die Partie läuft dann weiter.",
+    "confirm": "Verlassen",
+    "cancel": "Weiterspielen"
   }
 }

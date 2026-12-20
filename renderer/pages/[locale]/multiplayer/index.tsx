@@ -18,13 +18,14 @@ import DefaultLayout from "@/components/layouts/Default";
 import PageHeader from "@/components/content/PageHeader";
 import MultiplayerMatchView from "@/components/multiplayer/MultiplayerMatchView";
 import { useProfile } from "@/contexts/ProfileContext";
-import { useMultiplayerSession } from "@/hooks/useMultiplayerSession";
+import { modals } from "@mantine/modals";
+import { useMultiplayer } from "@/contexts/MultiplayerContext";
 import { makeStaticProperties } from "@/lib/getStatic";
 
 const MultiplayerPage = () => {
   const { t } = useTranslation();
   const { profile } = useProfile();
-  const session = useMultiplayerSession();
+  const session = useMultiplayer();
   const [view, setView] = useState<"menu" | "join">("menu");
   const [codeInput, setCodeInput] = useState("");
   const [passwordInput, setPasswordInput] = useState("");
@@ -40,6 +41,18 @@ const MultiplayerPage = () => {
       })
     : undefined;
 
+  const confirmLeave = () =>
+    modals.openConfirmModal({
+      title: t("multiplayer:leaveConfirm.title"),
+      children: <Text size="sm">{t("multiplayer:leaveConfirm.text")}</Text>,
+      labels: {
+        confirm: t("multiplayer:leaveConfirm.confirm"),
+        cancel: t("multiplayer:leaveConfirm.cancel"),
+      },
+      confirmProps: { color: "red" },
+      onConfirm: session.leave,
+    });
+
   const renderBody = () => {
     if (!profile) {
       return <Alert>{t("multiplayer:joining.noProfile")}</Alert>;
@@ -52,7 +65,7 @@ const MultiplayerPage = () => {
           myUuid={session.myUuid}
           onIntent={session.sendIntent}
           locked={session.notice !== undefined}
-          onLeave={session.leave}
+          onLeave={confirmLeave}
         />
       );
     }

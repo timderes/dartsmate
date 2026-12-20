@@ -2,6 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { v4 as getUUID } from "uuid";
 import type { GameState } from "@/types/GameState";
 import type { Profile } from "@/types/profile";
+import {
+  createRemotePlayer,
+  snapshotToMatch,
+} from "@/lib/multiplayer/snapshotToMatch";
 import createMatchPlayer from "@/lib/lobby/createMatchPlayer";
 import saveMatchResult from "@/lib/db/matches/saveMatchResult";
 import { createGuest, type MultiplayerGuest } from "@/lib/multiplayer/guest";
@@ -42,25 +46,6 @@ const toPublicProfile = (profile: Profile): PublicProfile => ({
 });
 
 /** Builds a player for a remote participant. Only the shared fields are known. */
-const createRemotePlayer = (shared: PublicProfile) =>
-  createMatchPlayer({
-    uuid: shared.uuid,
-    username: shared.username,
-    color: shared.color,
-    name: { firstName: "", lastName: "" },
-    bio: "",
-    createdAt: Date.now(),
-    updatedAt: Date.now(),
-    isGuestProfile: true,
-    statistics: {
-      average: 0,
-      playedMatches: 0,
-      playedTrainings: 0,
-      thrownDarts: 0,
-      thrownOneHundredAndEighty: 0,
-    },
-  });
-
 const createLobbyState = (hostProfile: Profile): GameState => {
   const now = Date.now();
   const hostPlayer = createMatchPlayer(hostProfile);
@@ -225,22 +210,33 @@ export const useMultiplayerSession = () => {
   useEffect(() => {
     if (!matchEnded) return;
     setPhase("ended");
-    // Only the host has the full match data, so only the host saves it.
+    // Both sides save the match: the host from its state, the guest from the last snapshot.
+    // Stats are only updated for profiles that exist on this device.
     const host = hostRef.current;
-    if (!host) return;
-    const state = host.getState();
-    void saveMatchResult({
-      appVersion: state.appVersion,
-      createdAt: state.createdAt,
-      initialScore: state.initialScore,
-      matchCheckout: state.matchCheckout,
-      matchStatus: "finished",
-      players: state.players,
-      updatedAt: Date.now(),
-      uuid: state.uuid,
-      legs: state.legs,
-      sets: state.sets,
-    }).catch((err: unknown) => console.error("Saving match failed", err));
+    const match = host
+      ? {
+          appVersion: host.getState().appVersion,
+          createdAt: host.getState().createdAt,
+          initialScore: host.getState().initialScore,
+          matchCheckout: host.getState().matchCheckout,
+          matchStatus: "finished" as const,
+          players: host.getState().players,
+          updatedAt: Date.now(),
+          uuid: host.getState().uuid,
+          legs: host.getState().legs,
+          sets: host.getState().sets,
+        }
+      : snapshot
+        ? snapshotToMatch(snapshot, {
+            appVersion: APP_VERSION,
+            now: Date.now(),
+          })
+        : undefined;
+    if (match) {
+      void saveMatchResult(match).catch((err: unknown) =>
+        console.error("Saving match failed", err),
+      );
+    }
   }, [matchEnded]);
 
   return {

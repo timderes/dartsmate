@@ -53,5 +53,11 @@
     "opponentLost": "The connection to {{NAME}} was lost. They can rejoin the room.",
     "hostClosed": "The host closed the room.",
     "hostLost": "The connection to the host was lost."
+  },
+  "leaveConfirm": {
+    "title": "Leave the match?",
+    "text": "The match ends for both players. You can also switch to another menu item, the match keeps running.",
+    "confirm": "Leave",
+    "cancel": "Keep playing"
   }
 }

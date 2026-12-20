@@ -72,6 +72,8 @@ const useUpdater = () => {
           break;
 
         case "error":
+          // The raw message can contain a whole HTTP response, so it is only logged.
+          log.error("Updater error:", getErrorMessage(data));
           setStatus("error");
           setError(getErrorMessage(data));
           break;

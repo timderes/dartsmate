@@ -5,7 +5,7 @@ import { APP_NAME } from "@/utils/constants";
 
 const UpdaterStatusText = () => {
   const { t } = useTranslation();
-  const { error, status } = useUpdater();
+  const { status } = useUpdater();
 
   const getStatusLabel = () => {
     switch (status) {
@@ -20,7 +20,7 @@ const UpdaterStatusText = () => {
       case "downloading":
         return t("updater:status.downloading");
       case "error":
-        return t("updater:status.error", { APP_NAME, ERROR_MESSAGE: error });
+        return t("updater:status.error", { APP_NAME });
       default:
         return t("updater:status.idle");
     }
