@@ -37,6 +37,12 @@ export const createTrysteroTransport = (config: RoomConfig): Transport => {
     config.code,
   );
   const action = room.makeAction("dm");
+  const sharedStreams = new Set<MediaStream>();
+  room.onPeerJoin(({ peerId }) => {
+    for (const stream of sharedStreams) {
+      void room.addStream(stream, { target: peerId });
+    }
+  });
 
   return {
     send: (peerId, message) => {
@@ -53,7 +59,21 @@ export const createTrysteroTransport = (config: RoomConfig): Transport => {
     onPeerLeave: (handler) => {
       room.onPeerLeave(({ peerId }) => handler(peerId));
     },
+    media: {
+      addStream: (stream) => {
+        sharedStreams.add(stream);
+        void room.addStream(stream);
+      },
+      removeStream: (stream) => {
+        sharedStreams.delete(stream);
+        void room.removeStream(stream);
+      },
+      onStream: (handler) => {
+        room.onPeerStream((stream) => handler(stream));
+      },
+    },
     close: () => {
+      sharedStreams.clear();
       void room.leave();
     },
   };

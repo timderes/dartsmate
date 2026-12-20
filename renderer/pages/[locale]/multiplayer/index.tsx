@@ -26,6 +26,13 @@ const MultiplayerPage = () => {
   const { t } = useTranslation();
   const { profile } = useProfile();
   const session = useMultiplayer();
+  const camera = {
+    localStream: session.localStream,
+    remoteStream: session.remoteStream,
+    error: session.cameraError,
+    onStart: () => void session.startCamera(),
+    onStop: session.stopCamera,
+  };
   const [view, setView] = useState<"menu" | "join">("menu");
   const [codeInput, setCodeInput] = useState("");
   const [passwordInput, setPasswordInput] = useState("");
@@ -66,6 +73,7 @@ const MultiplayerPage = () => {
           onIntent={session.sendIntent}
           locked={session.notice !== undefined}
           onLeave={confirmLeave}
+          camera={camera}
         />
       );
     }
@@ -77,6 +85,7 @@ const MultiplayerPage = () => {
           myUuid={session.myUuid}
           onIntent={session.sendIntent}
           locked={session.notice !== undefined}
+          camera={camera}
           onLeave={() => {
             session.leave();
             setView("menu");

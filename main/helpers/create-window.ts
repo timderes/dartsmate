@@ -128,6 +128,26 @@ export default (
 
   win.on("close", saveState);
 
+  // Only the camera (video, no microphone) is allowed, and only for the app's own pages.
+  const isCameraOnly = (details: { mediaTypes?: string[] }): boolean =>
+    (details.mediaTypes ?? []).length > 0 &&
+    (details.mediaTypes ?? []).every((type) => type === "video");
+  win.webContents.session.setPermissionRequestHandler(
+    (webContents, permission, callback, details) => {
+      callback(
+        permission === "media" &&
+          isInternalUrl(details.requestingUrl) &&
+          isCameraOnly(
+            "mediaTypes" in details ? { mediaTypes: details.mediaTypes } : {},
+          ),
+      );
+    },
+  );
+  win.webContents.session.setPermissionCheckHandler(
+    (_webContents, permission, requestingOrigin) =>
+      permission === "media" && isInternalUrl(requestingOrigin),
+  );
+
   // Only allow navigation inside the app, never to external pages
   win.webContents.on("will-navigate", (event, url) => {
     if (!isInternalUrl(url)) {

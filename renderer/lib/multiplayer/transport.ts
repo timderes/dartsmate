@@ -9,6 +9,15 @@ export type Transport = {
   onPeerLeave: (handler: (peerId: string) => void) => void;
   onPeerJoin: (handler: (peerId: string) => void) => void;
   close: () => void;
+  /** Optional live video. Absent in the in-memory test transport. */
+  media?: MediaChannel;
+};
+
+export type MediaChannel = {
+  /** Sends the stream to every peer now and to peers who join later. */
+  addStream: (stream: MediaStream) => void;
+  removeStream: (stream: MediaStream) => void;
+  onStream: (handler: (stream: MediaStream) => void) => void;
 };
 
 type Handlers = {

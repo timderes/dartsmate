@@ -86,12 +86,60 @@ export const useMultiplayerSession = () => {
   const [myUuid, setMyUuid] = useState("");
   const [notice, setNotice] = useState<SessionNotice | undefined>();
 
+  const [localStream, setLocalStream] = useState<MediaStream | undefined>();
+  const [remoteStream, setRemoteStream] = useState<MediaStream | undefined>();
+  const [cameraError, setCameraError] = useState(false);
+  const localStreamRef = useRef<MediaStream | undefined>(undefined);
+
   const transportRef = useRef<Transport | undefined>(undefined);
   const hostRef = useRef<MultiplayerHost | undefined>(undefined);
   const guestRef = useRef<MultiplayerGuest | undefined>(undefined);
   const turnStartRef = useRef(Date.now());
 
+  const stopCamera = useCallback(() => {
+    const stream = localStreamRef.current;
+    if (stream) {
+      transportRef.current?.media?.removeStream(stream);
+      stream.getTracks().forEach((track) => track.stop());
+    }
+    localStreamRef.current = undefined;
+    setLocalStream(undefined);
+  }, []);
+
+  const startCamera = useCallback(async () => {
+    setCameraError(false);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: 320, height: 240, frameRate: 15 },
+        audio: false,
+      });
+      if (!transportRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      localStreamRef.current = stream;
+      setLocalStream(stream);
+      transportRef.current.media?.addStream(stream);
+    } catch {
+      setCameraError(true);
+    }
+  }, []);
+
+  const watchRemoteVideo = useCallback((transport: Transport) => {
+    transport.media?.onStream((stream) => {
+      setRemoteStream(stream);
+      const clear = () => setRemoteStream(undefined);
+      stream.getTracks().forEach((track) => {
+        track.addEventListener("ended", clear);
+        track.addEventListener("mute", clear);
+        track.addEventListener("unmute", () => setRemoteStream(stream));
+      });
+    });
+  }, []);
+
   const leave = useCallback(() => {
+    stopCamera();
+    setRemoteStream(undefined);
     // Tell the other side first, so it knows this was on purpose.
     hostRef.current?.closeRoom();
     guestRef.current?.leave();
@@ -104,60 +152,64 @@ export const useMultiplayerSession = () => {
     setPendingJoin(undefined);
     setRejection(undefined);
     setNotice(undefined);
-  }, []);
+  }, [stopCamera]);
 
   useEffect(() => leave, [leave]);
 
-  const startHosting = useCallback((profile: Profile) => {
-    const roomCode = generateRoomCode();
-    const roomPassword = generateRoomPassword();
-    const transport = createTrysteroTransport({
-      code: roomCode,
-      password: roomPassword,
-    });
-    transportRef.current = transport;
-    const initialState = createLobbyState(profile);
+  const startHosting = useCallback(
+    (profile: Profile) => {
+      const roomCode = generateRoomCode();
+      const roomPassword = generateRoomPassword();
+      const transport = createTrysteroTransport({
+        code: roomCode,
+        password: roomPassword,
+      });
+      transportRef.current = transport;
+      watchRemoteVideo(transport);
+      const initialState = createLobbyState(profile);
 
-    const host = createHost({
-      transport,
-      initialState,
-      localPlayerUuid: profile.uuid,
-      createPlayer: createRemotePlayer,
-      getElapsedTime: () =>
-        Math.round((Date.now() - turnStartRef.current) / 1000),
-      approveJoin: (shared) =>
-        new Promise<boolean>((resolve) => {
-          setPendingJoin({
-            profile: shared,
-            decide: (allow) => {
-              setPendingJoin(undefined);
-              resolve(allow);
-            },
+      const host = createHost({
+        transport,
+        initialState,
+        localPlayerUuid: profile.uuid,
+        createPlayer: createRemotePlayer,
+        getElapsedTime: () =>
+          Math.round((Date.now() - turnStartRef.current) / 1000),
+        approveJoin: (shared) =>
+          new Promise<boolean>((resolve) => {
+            setPendingJoin({
+              profile: shared,
+              decide: (allow) => {
+                setPendingJoin(undefined);
+                resolve(allow);
+              },
+            });
+          }),
+        onPlayerGone: (uuid, reason) => {
+          const name =
+            hostRef.current?.getState().players.find((p) => p.uuid === uuid)
+              ?.username ?? "";
+          setNotice({
+            kind: reason === "left" ? "opponentLeft" : "opponentLost",
+            name,
           });
-        }),
-      onPlayerGone: (uuid, reason) => {
-        const name =
-          hostRef.current?.getState().players.find((p) => p.uuid === uuid)
-            ?.username ?? "";
-        setNotice({
-          kind: reason === "left" ? "opponentLeft" : "opponentLost",
-          name,
-        });
-      },
-      onPlayerSeated: () => setNotice(undefined),
-      onStateChange: (state) => {
-        turnStartRef.current = Date.now();
-        setSnapshot(toSnapshot(state));
-      },
-    });
-    hostRef.current = host;
-    setSnapshot(toSnapshot(initialState));
-    setMyUuid(profile.uuid);
-    setRole("host");
-    setCode(roomCode);
-    setPassword(roomPassword);
-    setPhase("hosting");
-  }, []);
+        },
+        onPlayerSeated: () => setNotice(undefined),
+        onStateChange: (state) => {
+          turnStartRef.current = Date.now();
+          setSnapshot(toSnapshot(state));
+        },
+      });
+      hostRef.current = host;
+      setSnapshot(toSnapshot(initialState));
+      setMyUuid(profile.uuid);
+      setRole("host");
+      setCode(roomCode);
+      setPassword(roomPassword);
+      setPhase("hosting");
+    },
+    [watchRemoteVideo],
+  );
 
   const startMatch = useCallback(() => {
     hostRef.current?.startMatch();
@@ -174,6 +226,7 @@ export const useMultiplayerSession = () => {
         password: roomPassword,
       });
       transportRef.current = transport;
+      watchRemoteVideo(transport);
       const guest = createGuest({
         transport,
         profile: toPublicProfile(profile),
@@ -198,7 +251,7 @@ export const useMultiplayerSession = () => {
       setPhase("joining");
       return true;
     },
-    [],
+    [watchRemoteVideo],
   );
 
   const sendIntent = useCallback((intent: Intent) => {
@@ -249,6 +302,11 @@ export const useMultiplayerSession = () => {
     rejection,
     notice,
     myUuid,
+    localStream,
+    remoteStream,
+    cameraError,
+    startCamera,
+    stopCamera,
     startHosting,
     startMatch,
     joinRoom,

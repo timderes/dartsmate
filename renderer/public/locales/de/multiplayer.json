@@ -59,5 +59,14 @@
     "text": "Das Spiel wird für beide Spieler beendet. Du kannst zwischendurch auch ins Menü wechseln, die Partie läuft dann weiter.",
     "confirm": "Verlassen",
     "cancel": "Weiterspielen"
+  },
+  "camera": {
+    "live": "Live",
+    "opponentOff": "Kamera aus",
+    "you": "Du",
+    "on": "Kamera an",
+    "turnOn": "Kamera einschalten",
+    "turnOff": "Kamera ausschalten",
+    "error": "Die Kamera konnte nicht gestartet werden. Prüfe, ob sie angeschlossen und nicht anderweitig in Benutzung ist."
   }
 }
