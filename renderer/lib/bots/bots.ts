@@ -12,8 +12,8 @@ export const BOTS: BotProfile[] = [
     avatar: "🍺",
     color: "yellow",
     tier: "free",
-    rating: 25,
-    skill: { level: 0.2 },
+    rating: 30,
+    skill: { level: 0.1 },
     lines: {
       greeting: ["Moin! Erst mal ein Bier, dann die Pfeile."],
       firstMeeting: ["Neu hier? Keine Sorge, ich beiße nicht. Meistens."],
@@ -49,8 +49,8 @@ export const BOTS: BotProfile[] = [
     favoriteZone: 19,
     color: "orange",
     tier: "free",
-    rating: 40,
-    skill: { level: 0.4 },
+    rating: 50,
+    skill: { level: 0.34 },
     lines: {
       greeting: [
         "Hey! Schön, dass du da bist. Bier steht schon neben dem Oche.",
@@ -99,7 +99,7 @@ export const BOTS: BotProfile[] = [
     avatar: "🎯",
     color: "teal",
     tier: "free",
-    rating: 50,
+    rating: 60,
     skill: { level: 0.5 },
     lines: {
       greeting: ["Bereit? Ich habe die Checkout-Tabelle auswendig gelernt."],
@@ -141,8 +141,8 @@ export const BOTS: BotProfile[] = [
     avatar: "🎩",
     color: "grape",
     tier: "premium",
-    rating: 65,
-    skill: { level: 0.72 },
+    rating: 75,
+    skill: { level: 0.8 },
     lines: {
       greeting: ["Ladies and Gentlemen – der Meister betritt das Oche!"],
       firstMeeting: ["Ein neuer Herausforderer! Wie charmant."],
@@ -178,7 +178,7 @@ export const BOTS: BotProfile[] = [
     color: "gray",
     tier: "premium",
     rating: 85,
-    skill: { level: 0.92 },
+    skill: { level: 1 },
     lines: {
       greeting: ["Spiel beginnt."],
       firstMeeting: ["Neuer Gegner. Datenerhebung läuft."],
@@ -203,3 +203,15 @@ export const BOTS: BotProfile[] = [
 
 export const getBot = (id: string): BotProfile | undefined =>
   BOTS.find((b) => b.id === id);
+
+export type Difficulty = "easy" | "light" | "medium" | "hard";
+
+/** Difficulty label derived from the average, so the two can never disagree. */
+export const difficultyOf = (rating: number): Difficulty =>
+  rating <= 30
+    ? "easy"
+    : rating <= 45
+      ? "light"
+      : rating <= 60
+        ? "medium"
+        : "hard";

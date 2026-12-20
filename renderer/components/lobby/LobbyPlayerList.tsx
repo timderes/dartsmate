@@ -13,6 +13,8 @@ import LobbyPlayerEntry from "./LobbyPlayerEntry";
 import { IconUserQuestion } from "@tabler/icons-react";
 import { useDisclosure } from "@mantine/hooks";
 import useGetAllProfiles from "@/hooks/getAllProfiles";
+import { BOTS, difficultyOf } from "@/lib/bots/bots";
+import { botToProfile } from "@/lib/bots/botProfile";
 
 const LobbyPlayerList = (): React.JSX.Element => {
   const { t } = useTranslation(["common"]);
@@ -47,6 +49,17 @@ const LobbyPlayerList = (): React.JSX.Element => {
                 </div>
               );
             })}
+            <Title order={4} mt="md">
+              {t("lobby:bots.title")}
+            </Title>
+            {BOTS.map((bot) => (
+              <div key={bot.id}>
+                <LobbyPlayerEntry
+                  profile={botToProfile(bot)}
+                  subtitle={`Ø ${bot.rating} · ${t(`lobby:bots.difficulty.${difficultyOf(bot.rating)}`)} · ${bot.tagline}`}
+                />
+              </div>
+            ))}
           </Stack>
         </ScrollArea>
       </Drawer>

@@ -8,8 +8,10 @@ import { useTranslation } from "next-i18next/pages";
 
 const LobbyPlayerEntry = ({
   profile,
+  subtitle,
 }: {
   profile: Profile;
+  subtitle?: string;
 }): React.JSX.Element => {
   const { t } = useTranslation(["common"]);
   const { state, dispatch } = useLobby();
@@ -34,7 +36,7 @@ const LobbyPlayerEntry = ({
         <Text>
           {getFormattedName(profile.name)}{" "}
           <Text component="span" c="dimmed" display="block" size="xs">
-            {profile.username}
+            {subtitle ?? profile.username}
           </Text>
         </Text>
       </Group>

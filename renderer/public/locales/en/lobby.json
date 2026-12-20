@@ -16,5 +16,14 @@
   "checkout": "Checkout",
   "legsHelpTooltip": "The number of legs a player needs to win a set.",
   "setsHelpTooltip": "The number of sets needed to win the match.",
-  "startWithBullOff": "Start Match with Bull-Off"
+  "startWithBullOff": "Start Match with Bull-Off",
+  "bots": {
+    "title": "Bots",
+    "difficulty": {
+      "easy": "easy",
+      "light": "light",
+      "medium": "medium",
+      "hard": "hard"
+    }
+  }
 }

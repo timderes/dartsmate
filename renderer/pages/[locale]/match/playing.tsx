@@ -1,6 +1,7 @@
 import type { NextPage } from "next";
 import { makeStaticProperties } from "@/lib/getStatic";
 import {
+  Avatar,
   Badge,
   Button,
   Card,
@@ -37,6 +38,7 @@ import { boardTapToIntents } from "@/lib/multiplayer/boardIntents";
 import OnlyControlsLayout from "@/components/layouts/OnlyControlsLayout";
 import ProfileAvatar from "@/components/content/ProfileAvatar";
 import { useDartGame } from "@/hooks/useDartGame";
+import { useBotDriver } from "@/hooks/useBotDriver";
 import saveMatchResult from "@/lib/db/matches/saveMatchResult";
 import getMatchWinner from "@/lib/playing/getMatchWinner";
 import { DARTBOARD_ZONES, THROWS_PER_ROUND } from "@/utils/constants";
@@ -72,6 +74,8 @@ const PlayingPage: NextPage = () => {
     initialScore,
     isHydrated,
   } = state;
+
+  const { isBotTurn, message: botMessage } = useBotDriver(state, actions);
 
   const [colorScheme] = useLocalStorage<MantineColorScheme>({
     key: "mantine-color-scheme-value",
@@ -333,149 +337,173 @@ const PlayingPage: NextPage = () => {
         </Grid.Col>
         <Grid.Col component="aside" span="auto" p="lg">
           <Stack gap="sm">
-            <SegmentedControl
-              fullWidth
-              value={inputMode}
-              onChange={(v) =>
-                setInputMode(
-                  v === "board" ? "board" : v === "total" ? "total" : "exact",
-                )
+            {botMessage && (
+              <Card withBorder p="sm" key={botMessage.id}>
+                <Group wrap="nowrap" align="flex-start">
+                  <Avatar
+                    src={botMessage.bot.portrait}
+                    color={botMessage.bot.color}
+                    name={botMessage.bot.name}
+                  />
+                  <Stack gap={2}>
+                    <Text fw="bold" size="sm">
+                      {botMessage.bot.name}
+                    </Text>
+                    <Text size="sm">{botMessage.text}</Text>
+                  </Stack>
+                </Group>
+              </Card>
+            )}
+            <Stack
+              gap="sm"
+              style={
+                isBotTurn ? { pointerEvents: "none", opacity: 0.55 } : undefined
               }
-              data={[
-                { value: "exact", label: t("match:input.exact") },
-                { value: "board", label: t("match:input.board") },
-                { value: "total", label: t("match:input.total") },
-              ]}
-            />
-            {inputMode === "exact" && (
-              <SimpleGrid
-                cols={{
-                  xs: 4,
-                  lg: 3,
-                }}
-              >
-                {DARTBOARD_ZONES.map((zone) => (
-                  <Button
-                    onClick={() => actions.throwDart(zone)}
-                    variant="default"
-                    key={zone}
-                  >
-                    {zone}
-                  </Button>
-                ))}
-              </SimpleGrid>
-            )}
-            {inputMode === "board" && (
-              <DartboardInput
-                disabled={matchRound.length >= THROWS_PER_ROUND}
-                onTap={handleBoardTap}
+            >
+              <SegmentedControl
+                fullWidth
+                value={inputMode}
+                onChange={(v) =>
+                  setInputMode(
+                    v === "board" ? "board" : v === "total" ? "total" : "exact",
+                  )
+                }
+                data={[
+                  { value: "exact", label: t("match:input.exact") },
+                  { value: "board", label: t("match:input.board") },
+                  { value: "total", label: t("match:input.total") },
+                ]}
               />
-            )}
-            {inputMode === "total" && (
-              <Stack gap="xs">
-                <NumberInput
-                  min={0}
-                  max={180}
-                  allowDecimal={false}
-                  value={totalDraft}
-                  onChange={setTotalDraft}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") applyTotal();
-                  }}
-                  label={t("match:input.totalLabel")}
-                  description={t("match:input.totalHint")}
-                />
-                <Button variant="default" onClick={applyTotal}>
-                  {t("match:input.apply")}
-                </Button>
-              </Stack>
-            )}
-            <Text
-              fz={{ md: rem(40), lg: rem(40), xl: rem(80) }}
-              ta="center"
-              fw="bold"
-            >
-              <NumberFormatter value={totalRoundScore} />
-            </Text>
-            <Group justify="center">
-              {Array.from({ length: THROWS_PER_ROUND }, (_, index) => {
-                const thrownScore = scores[index];
-                const completedThrows = scores.length;
-
-                // Place the checkout options in the remaining slots
-                const checkoutIndex = index - completedThrows;
-                const checkoutOption = checkout?.[checkoutIndex] ?? undefined;
-                const {
-                  isTriple,
-                  isDouble,
-                  dartboardZone: scoreZone,
-                } = matchRound[index] ?? {};
-
-                // Format the displayed score based on multiplier
-                const displayScore = isTriple
-                  ? `T${scoreZone}`
-                  : isDouble
-                    ? `D${scoreZone}`
-                    : thrownScore;
-
-                return (
-                  <Flex align="center" h={60} key={index}>
-                    {thrownScore ? (
-                      <Text opacity={0.5}>{displayScore}</Text>
-                    ) : checkoutOption ? (
-                      <Badge autoContrast size="xl" radius="xs">
-                        {checkoutOption}
-                      </Badge>
-                    ) : (
-                      <Text opacity={0.5}>-</Text>
-                    )}
-                  </Flex>
-                );
-              })}
-            </Group>
-            <SimpleGrid cols={inputMode === "exact" ? 3 : 1}>
               {inputMode === "exact" && (
-                <>
-                  <Button
-                    onClick={() => actions.toggleMultiplier("double")}
-                    variant={scoreMultiplier.double ? undefined : "default"}
-                  >
-                    {t("match:multipliers.double")}
-                  </Button>
-                  <Button
-                    onClick={() => actions.toggleMultiplier("triple")}
-                    variant={scoreMultiplier.triple ? undefined : "default"}
-                  >
-                    {t("match:multipliers.triple")}
-                  </Button>
-                </>
-              )}
-              <Tooltip label={t("match:removeThrows")} withArrow>
-                <Button
-                  disabled={matchRound.length === 0}
-                  onClick={() => actions.undoThrow()}
-                  variant="default"
+                <SimpleGrid
+                  cols={{
+                    xs: 4,
+                    lg: 3,
+                  }}
                 >
-                  <IconEraser />
+                  {DARTBOARD_ZONES.map((zone) => (
+                    <Button
+                      onClick={() => actions.throwDart(zone)}
+                      variant="default"
+                      key={zone}
+                    >
+                      {zone}
+                    </Button>
+                  ))}
+                </SimpleGrid>
+              )}
+              {inputMode === "board" && (
+                <DartboardInput
+                  disabled={matchRound.length >= THROWS_PER_ROUND}
+                  onTap={handleBoardTap}
+                />
+              )}
+              {inputMode === "total" && (
+                <Stack gap="xs">
+                  <NumberInput
+                    min={0}
+                    max={180}
+                    allowDecimal={false}
+                    value={totalDraft}
+                    onChange={setTotalDraft}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") applyTotal();
+                    }}
+                    label={t("match:input.totalLabel")}
+                    description={t("match:input.totalHint")}
+                  />
+                  <Button variant="default" onClick={applyTotal}>
+                    {t("match:input.apply")}
+                  </Button>
+                </Stack>
+              )}
+              <Text
+                fz={{ md: rem(40), lg: rem(40), xl: rem(80) }}
+                ta="center"
+                fw="bold"
+              >
+                <NumberFormatter value={totalRoundScore} />
+              </Text>
+              <Group justify="center">
+                {Array.from({ length: THROWS_PER_ROUND }, (_, index) => {
+                  const thrownScore = scores[index];
+                  const completedThrows = scores.length;
+
+                  // Place the checkout options in the remaining slots
+                  const checkoutIndex = index - completedThrows;
+                  const checkoutOption = checkout?.[checkoutIndex] ?? undefined;
+                  const {
+                    isTriple,
+                    isDouble,
+                    dartboardZone: scoreZone,
+                  } = matchRound[index] ?? {};
+
+                  // Format the displayed score based on multiplier
+                  const displayScore = isTriple
+                    ? `T${scoreZone}`
+                    : isDouble
+                      ? `D${scoreZone}`
+                      : thrownScore;
+
+                  return (
+                    <Flex align="center" h={60} key={index}>
+                      {thrownScore ? (
+                        <Text opacity={0.5}>{displayScore}</Text>
+                      ) : checkoutOption ? (
+                        <Badge autoContrast size="xl" radius="xs">
+                          {checkoutOption}
+                        </Badge>
+                      ) : (
+                        <Text opacity={0.5}>-</Text>
+                      )}
+                    </Flex>
+                  );
+                })}
+              </Group>
+              <SimpleGrid cols={inputMode === "exact" ? 3 : 1}>
+                {inputMode === "exact" && (
+                  <>
+                    <Button
+                      onClick={() => actions.toggleMultiplier("double")}
+                      variant={scoreMultiplier.double ? undefined : "default"}
+                    >
+                      {t("match:multipliers.double")}
+                    </Button>
+                    <Button
+                      onClick={() => actions.toggleMultiplier("triple")}
+                      variant={scoreMultiplier.triple ? undefined : "default"}
+                    >
+                      {t("match:multipliers.triple")}
+                    </Button>
+                  </>
+                )}
+                <Tooltip label={t("match:removeThrows")} withArrow>
+                  <Button
+                    disabled={matchRound.length === 0}
+                    onClick={() => actions.undoThrow()}
+                    variant="default"
+                  >
+                    <IconEraser />
+                  </Button>
+                </Tooltip>
+              </SimpleGrid>
+              <Button
+                disabled={matchStatus === "finished"}
+                onClick={() => actions.nextTurn()}
+              >
+                {t("match:nextPlayer")}
+              </Button>
+              <Divider />
+              {getMatchWinner(state) ? (
+                <Button onClick={() => handleFinishedMatch()}>
+                  {t("match:closeFinishedMatch")}
                 </Button>
-              </Tooltip>
-            </SimpleGrid>
-            <Button
-              disabled={matchStatus === "finished"}
-              onClick={() => actions.nextTurn()}
-            >
-              {t("match:nextPlayer")}
-            </Button>
-            <Divider />
-            {getMatchWinner(state) ? (
-              <Button onClick={() => handleFinishedMatch()}>
-                {t("match:closeFinishedMatch")}
-              </Button>
-            ) : (
-              <Button onClick={() => openAbortModal()}>
-                {t("match:abortMatch")}
-              </Button>
-            )}
+              ) : (
+                <Button onClick={() => openAbortModal()}>
+                  {t("match:abortMatch")}
+                </Button>
+              )}
+            </Stack>
           </Stack>
         </Grid.Col>
       </Grid>
