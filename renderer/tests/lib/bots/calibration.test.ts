@@ -27,8 +27,8 @@ describe("bot calibration", () => {
   });
 
   it("a bot without a favourite does not drift to the 19", () => {
-    const mara = BOTS.find((b) => b.id === "bot-mara")!;
-    const { share } = simulateBot(mara, 200, 3);
+    const tomasz = BOTS.find((b) => b.id === "bot-tomasz")!;
+    const { share } = simulateBot(tomasz, 200, 3);
     expect(share([19])).toBeLessThan(0.12);
   });
 

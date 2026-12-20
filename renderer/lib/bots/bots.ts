@@ -1,13 +1,17 @@
+import { ROSTER } from "./roster";
 import type { BotProfile } from "./types";
 
 /**
  * Bot roster. Lines are German for now; move them into the locale files when
  * the bot UI is built. Premium bots are flagged only, nothing gates them yet.
  */
-export const BOTS: BotProfile[] = [
+const CORE: BotProfile[] = [
   {
     id: "bot-fiete",
     name: "Fiete",
+    country: "DE",
+    portrait: "/bots/fiete.svg",
+    chatty: 0.3,
     tagline: "Der Kneipenspieler – gemütlich, aber nicht ungefährlich",
     avatar: "🍺",
     color: "yellow",
@@ -60,6 +64,26 @@ export const BOTS: BotProfile[] = [
         "Verdient. Prost, mein Freund!",
         "Du hast mich locker abgezogen. Machen wir nochmal eins?",
       ],
+      playerGoodRound: ["Ordentlich, ordentlich.", "Das ging flott, was?"],
+      playerPoorRound: [
+        "Macht nix, ich werf auch oft daneben.",
+        "Ein Schluck Bier hilft da immer.",
+      ],
+      botGoodRound: ["Na, das hab ich selbst nicht erwartet."],
+      botPoorRound: [
+        "Tja. Ist halt Kneipenniveau.",
+        "Der Pfeil wollte wohl lieber ans Bier.",
+      ],
+      botDartTriple: ["Hoppla, Triple!"],
+      botDartMiss: [
+        "Wand getroffen. Immerhin etwas.",
+        "Na ja, Hauptsache der Pfeil steckt irgendwo.",
+      ],
+      smallTalk: [
+        "Hier bei uns an der Küste ist's immer windig, das erklärt meine Würfe.",
+        "Ich spiel seit dreißig Jahren in derselben Kneipe. Das Board kennt mich.",
+        "Wenn ich gewinn, gibt's ne Runde. Passiert nicht oft, aber das Prinzip steht.",
+      ],
       styleManyMisses: [
         "Du triffst ja öfter die Wand als ich, und das will was heißen.",
       ],
@@ -71,6 +95,8 @@ export const BOTS: BotProfile[] = [
   {
     id: "bot-lukas",
     name: "Lukas",
+    country: "DE",
+    chatty: 0.4,
     tagline:
       "Der gute Typ – die 19 ist sein Feld, das Feierabendbier sein Ritual",
     avatar: "🍻",
@@ -137,6 +163,26 @@ export const BOTS: BotProfile[] = [
         "Glückwunsch, du hast's drauf! Verlieren ist halb so wild, Prost!",
         "Verdient gewonnen. Ich bin nicht sauer, ich hatte Spaß. Nochmal?",
       ],
+      playerGoodRound: ["Schöne Runde!", "Läuft bei dir, nice."],
+      playerPoorRound: [
+        "Halb so wild, das nächste Mal klappt's.",
+        "Ach komm, das war nur ein Ausrutscher.",
+      ],
+      botGoodRound: ["Sauber, das war ne gute Runde für mich."],
+      botPoorRound: [
+        "Naja, ich hab zu viel ans Bier gedacht.",
+        "Die 19 hat heute keine Lust.",
+      ],
+      botDartTriple: ["Triple! Die 19 liebt mich.", "Na, wer sagt's denn!"],
+      botDartMiss: [
+        "Knapp vorbei, die 19 war heute zickig.",
+        "Autsch, das war nix.",
+      ],
+      smallTalk: [
+        "Weißt du, warum ich auf die 19 werf? Bauchgefühl. Und weil die 20 jeder nimmt.",
+        "Nach dem Spiel gibt's ein Bier, das ist mein Ritual.",
+        "Ich hab mal mit Kumpels ein Turnier im Garten gemacht, die 19 war immer meine.",
+      ],
       styleManyMisses: [
         "Ein paar Darts gehen daneben, na und? Locker bleiben, dann kommt das.",
       ],
@@ -151,114 +197,11 @@ export const BOTS: BotProfile[] = [
       ],
     },
   },
-  {
-    id: "bot-mara",
-    name: "Mara",
-    tagline: "Die Taktikerin – rechnet jeden Finish durch",
-    avatar: "🎯",
-    color: "teal",
-    tier: "free",
-    rating: 60,
-    skill: { level: 0.5 },
-    lines: {
-      greeting: ["Bereit? Ich habe die Checkout-Tabelle auswendig gelernt."],
-      firstMeeting: [
-        "Wir kennen uns noch nicht. Ich bin gespannt auf deinen Stil.",
-      ],
-      rematchAfterBotWin: [
-        "Letztes Mal war's knapp. Ich habe meine Schlüsse gezogen.",
-      ],
-      rematchAfterPlayerWin: [
-        "Du hast mich geschlagen. Das merke ich mir – diesmal bin ich vorbereitet.",
-      ],
-      player180: ["180. Respekt. Das ändert die Rechnung."],
-      playerScored100: ["Starke Runde. Ich ziehe nach."],
-      playerBust: ["Überworfen – der Klassiker."],
-      botScored100: ["Plan aufgegangen."],
-      bot180: ["Perfekte Runde. Man kann es nicht besser machen."],
-      botBust: ["Fehlkalkulation. Passiert."],
-      botWinsMatch: [
-        "Sauber gespielt von uns beiden. Aber ich hatte das bessere Ende.",
-      ],
-      playerWinsMatch: ["Gut gespielt. Ich analysiere das gleich."],
-      styleManyMisses: [
-        "Du lässt viele Darts liegen. Ziel lieber etwas konservativer.",
-      ],
-      styleTwentyFan: ["Fast alles auf die 20 – effizient, aber ausrechenbar."],
-      styleStrong: [
-        "Dein Schnitt ist beeindruckend. Das wird kein Spaziergang.",
-      ],
-      styleBeginner: [
-        "Dein Schnitt ist noch niedrig – die Grundlagen kommen mit Routine.",
-      ],
-    },
-  },
-  {
-    id: "bot-viktor",
-    name: "Viktor",
-    tagline: "Der Showman – große Sprüche, solide Pfeile",
-    avatar: "🎩",
-    color: "grape",
-    tier: "premium",
-    rating: 75,
-    skill: { level: 0.8 },
-    lines: {
-      greeting: ["Ladies and Gentlemen – der Meister betritt das Oche!"],
-      firstMeeting: ["Ein neuer Herausforderer! Wie charmant."],
-      rematchAfterBotWin: [
-        "Ah, mein liebster Stammgast zurück zur Lehrstunde.",
-      ],
-      rematchAfterPlayerWin: [
-        "Du hast mich einmal erwischt. Das war reines Glück, und das wissen wir beide.",
-      ],
-      player180: [
-        "Hundertachtzig?! Na gut, ein Showeffekt – das gönne ich dir.",
-      ],
-      playerScored100: ["Ein Applaus für den Gast!"],
-      playerBust: ["Oh nein – das tut sogar mir weh. Ein bisschen."],
-      botScored100: ["Wie gewohnt: Perfektion."],
-      bot180: ["MAXIMUM! Ich nehme Autogrammwünsche entgegen."],
-      botBust: ["Das war eine künstlerische Pause."],
-      botWinsMatch: ["Und der Sieger heißt – wer hätte es gedacht – Viktor!"],
-      playerWinsMatch: ["Bravo. Ich verneige mich. Einmal."],
-      styleManyMisses: ["Mut zur Lücke, wie ich sehe."],
-      styleTwentyFan: ["Die 20, immer die 20. Kein Sinn für Abwechslung!"],
-      styleStrong: ["Endlich ein würdiger Gegner."],
-      styleBeginner: [
-        "Ich bin sicher, dass du bald ein Profi wirst. Nicht heute.",
-      ],
-    },
-  },
-  {
-    id: "bot-ironhand",
-    name: "Ironhand",
-    tagline: "Kühl, präzise, kein Wort zu viel",
-    avatar: "🤖",
-    color: "gray",
-    tier: "premium",
-    rating: 85,
-    skill: { level: 1 },
-    lines: {
-      greeting: ["Spiel beginnt."],
-      firstMeeting: ["Neuer Gegner. Datenerhebung läuft."],
-      rematchAfterBotWin: [
-        "Bilanz: zu meinen Gunsten. Erwartung: unverändert.",
-      ],
-      rematchAfterPlayerWin: [
-        "Niederlage gespeichert. Gegenmaßnahmen berechnet.",
-      ],
-      player180: ["180 registriert."],
-      botScored100: ["Standard."],
-      bot180: ["180."],
-      botWinsMatch: ["Spiel beendet. Ergebnis erwartet."],
-      playerWinsMatch: ["Ergebnis nicht erwartet. Glückwunsch."],
-      styleManyMisses: ["Fehlerquote: erhöht."],
-      styleTwentyFan: ["Zielverteilung: einseitig."],
-      styleStrong: ["Gegnerstärke: hoch."],
-      styleBeginner: ["Gegnerstärke: niedrig."],
-    },
-  },
 ];
+
+export const BOTS: BotProfile[] = [...CORE, ...ROSTER].sort(
+  (a, b) => a.rating - b.rating,
+);
 
 export const getBot = (id: string): BotProfile | undefined =>
   BOTS.find((b) => b.id === id);

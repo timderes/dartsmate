@@ -2,7 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import getAllMatchesFromDatabase from "@/lib/db/matches/getAllMatches";
 import { getBot } from "@/lib/bots/bots";
 import { nextBotDart } from "@/lib/bots/botTurn";
-import { commentAfterRound, openingLine } from "@/lib/bots/director";
+import {
+  commentAfterRound,
+  commentOnDart,
+  openingLine,
+} from "@/lib/bots/director";
 import type { BotProfile } from "@/lib/bots/types";
 import type { GameState } from "@/types/GameState";
 
@@ -68,6 +72,8 @@ export const useBotDriver = (state: GameState, actions: Actions) => {
         const s = stateRef.current;
         const dart = nextBotDart(s, currentBot);
         if (dart) {
+          const remark = commentOnDart(currentBot, dart.result);
+          if (remark) say(currentBot, remark);
           for (const intent of dart.intents) {
             if (intent.kind === "multiplier")
               actionsRef.current.toggleMultiplier(intent.which);

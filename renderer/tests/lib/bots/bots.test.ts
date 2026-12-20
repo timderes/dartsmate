@@ -183,7 +183,7 @@ describe("commentary", () => {
     expect(new Set(BOTS.map((b) => b.id)).size).toBe(BOTS.length);
     for (const b of BOTS) {
       expect(b.skill.level).toBeGreaterThan(0);
-      expect(b.skill.level).toBeLessThanOrEqual(1);
+      expect(b.skill.level).toBeLessThanOrEqual(1.5);
       expect(b.lines.greeting ?? b.lines.firstMeeting).toBeDefined();
     }
   });

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Simon">
+  <defs><clipPath id="c"><circle cx="100" cy="100" r="96"/></clipPath></defs>
+  <circle cx="100" cy="100" r="96" fill="#bfe3c8"/>
+  <g clip-path="url(#c)">
+    
+    <path d="M20 200c4-44 36-60 80-60s76 16 80 60z" fill="#6b7280"/>
+    
+    <rect x="86" y="118" width="28" height="30" rx="8" fill="#e0a77b"/>
+    <ellipse cx="100" cy="92" rx="38" ry="44" fill="#f1bf94"/>
+    <ellipse cx="62" cy="96" rx="6" ry="10" fill="#e0a77b"/>
+    <ellipse cx="138" cy="96" rx="6" ry="10" fill="#e0a77b"/>
+    <path d="M60 84c-2-34 20-50 42-50 26 0 42 18 38 50-8-16-20-24-40-24s-30 8-40 24z" fill="#6b4a2f"/><path d="M64 110c4 28 20 38 36 38s32-10 36-38c-8 16-20 22-36 22s-28-6-36-22z" fill="#4a3322" opacity=".38"/>
+    <circle cx="84" cy="94" r="5" fill="#2b2b2b"/><circle cx="116" cy="94" r="5" fill="#2b2b2b"/>
+    <path d="M74 82q10-7 20-1M106 81q10-6 20 1" stroke="#4a3322" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    
+    <ellipse cx="100" cy="124" rx="13" ry="9" fill="#7a2e2e"/><path d="M90 118h20v5h-20z" fill="#fff"/>
+    <g transform="translate(146 44)"><rect width="46" height="30" rx="12" fill="#fff" stroke="#4e9a6b" stroke-width="3"/><path d="M12 30l-6 12 16-12z" fill="#fff"/><circle cx="14" cy="15" r="3" fill="#4e9a6b"/><circle cx="23" cy="15" r="3" fill="#4e9a6b"/><circle cx="32" cy="15" r="3" fill="#4e9a6b"/></g>
+  </g>
+  <circle cx="100" cy="100" r="96" fill="none" stroke="#4e9a6b" stroke-width="4"/>
+</svg>

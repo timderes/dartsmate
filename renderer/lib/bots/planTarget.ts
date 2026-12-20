@@ -46,7 +46,7 @@ export const planTarget = (
     return { zone: scoreLeft, multiplier: 1 };
   }
   // Weak players do not gamble on the triple.
-  return skill.level < 0.25
+  return skill.level < 0.25 && !skill.overconfident
     ? { zone: favoriteZone, multiplier: 1 }
     : { zone: favoriteZone, multiplier: 3 };
 };

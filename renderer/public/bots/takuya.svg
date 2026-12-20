@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Takuya">
+  <defs><clipPath id="c"><circle cx="100" cy="100" r="96"/></clipPath></defs>
+  <circle cx="100" cy="100" r="96" fill="#f0e1e1"/>
+  <g clip-path="url(#c)">
+    <circle cx="100" cy="96" r="70" fill="#d6404a" opacity=".16"/>
+    <path d="M20 200c4-44 36-60 80-60s76 16 80 60z" fill="#2d3748"/>
+    
+    <rect x="86" y="118" width="28" height="30" rx="8" fill="#ddb689"/>
+    <ellipse cx="100" cy="92" rx="38" ry="44" fill="#f0cfa6"/>
+    <ellipse cx="62" cy="96" rx="6" ry="10" fill="#ddb689"/>
+    <ellipse cx="138" cy="96" rx="6" ry="10" fill="#ddb689"/>
+    <path d="M60 84c-2-34 20-50 42-50 26 0 42 18 38 50-8-16-20-24-40-24s-30 8-40 24z" fill="#17120f"/>
+    <path d="M77 94h14M109 94h14" stroke="#2b2b2b" stroke-width="5" stroke-linecap="round"/>
+    <path d="M74 82q10-7 20-1M106 81q10-6 20 1" stroke="#17120f" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    
+    <path d="M88 123q12 4 24 0" stroke="#7a3b2e" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    
+  </g>
+  <circle cx="100" cy="100" r="96" fill="none" stroke="#b02a37" stroke-width="4"/>
+</svg>

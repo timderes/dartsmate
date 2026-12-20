@@ -109,19 +109,37 @@ describe("commentAfterRound", () => {
     const rounds = [round(0, { throwDetails: misses })];
     expect(
       commentAfterRound(
-        { ...base, playerRounds: rounds, roundsSinceStyleComment: 2 },
+        {
+          ...base,
+          bot: BOTS.find((b) => b.id === "bot-ironhand")!,
+          round: round(40),
+          playerRounds: rounds,
+          roundsSinceStyleComment: 2,
+        },
         () => 0,
       ),
     ).toBeUndefined();
     expect(
       commentAfterRound(
-        { ...base, playerRounds: rounds, roundsSinceStyleComment: 8 },
+        {
+          ...base,
+          bot: BOTS.find((b) => b.id === "bot-ironhand")!,
+          round: round(40),
+          playerRounds: rounds,
+          roundsSinceStyleComment: 8,
+        },
         () => 0,
       )?.event,
     ).toBe("styleManyMisses");
     expect(
       commentAfterRound(
-        { ...base, playerRounds: [round(0)], roundsSinceStyleComment: 8 },
+        {
+          ...base,
+          bot: BOTS.find((b) => b.id === "bot-ironhand")!,
+          round: round(40),
+          playerRounds: [round(0)],
+          roundsSinceStyleComment: 8,
+        },
         () => 0,
       ),
     ).toBeUndefined();

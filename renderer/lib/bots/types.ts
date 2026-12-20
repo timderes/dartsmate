@@ -19,16 +19,29 @@ export type BotEvent =
   | "styleManyMisses"
   | "styleTwentyFan"
   | "styleStrong"
-  | "styleBeginner";
+  | "styleBeginner"
+  | "playerGoodRound"
+  | "playerPoorRound"
+  | "botGoodRound"
+  | "botPoorRound"
+  | "botDartTriple"
+  | "botDartMiss"
+  | "smallTalk";
 
 export type BotSkill = {
   /** 0 (beginner) … 1 (pro). Drives hit probabilities, see throwDart. */
   level: number;
+  /** Form swings from round to round by up to ±streak (a moody player). */
+  streak?: number;
+  /** Aims at triples even though the skill does not justify it. */
+  overconfident?: boolean;
 };
 
 export type BotProfile = {
   id: string;
   name: string;
+  /** ISO 3166-1 alpha-2, same codes as profile.country. */
+  country: string;
   tagline: string;
   /** Emoji placeholder until real portraits exist. */
   avatar: string;
@@ -40,6 +53,10 @@ export type BotProfile = {
   /** Shown like the Elo on chess.com bots: rough 3-dart average the bot plays at. */
   rating: number;
   tier: BotTier;
+  /** 0–1: how much the bot talks (extra comments and small talk). */
+  chatty?: number;
+  /** Rounds between remarks on the player's style (default 6). */
+  styleEvery?: number;
   skill: BotSkill;
   /** Lines per event; picked at random, so give several. */
   lines: Partial<Record<BotEvent, string[]>>;

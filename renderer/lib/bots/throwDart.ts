@@ -13,7 +13,7 @@ const clamp = (n: number) => Math.min(0.97, Math.max(0.01, n));
 
 /** Probability of hitting exactly the aimed ring/segment. */
 export const hitChance = (target: Target, skill: BotSkill): number => {
-  const l = Math.min(1, Math.max(0, skill.level));
+  const l = Math.min(1.5, Math.max(0, skill.level));
   if (target.zone === 50) return clamp(0.08 + 0.4 * l);
   if (target.zone === 25) return clamp(0.2 + 0.5 * l);
   if (target.multiplier === 3) return clamp(0.05 + 0.4 * l);

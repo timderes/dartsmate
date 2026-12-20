@@ -1,3 +1,4 @@
+import { TypedText } from "@/components/match/TypedText";
 import type { NextPage } from "next";
 import { makeStaticProperties } from "@/lib/getStatic";
 import {
@@ -361,7 +362,7 @@ const PlayingPage: NextPage = () => {
                     <Text fw="bold" size="sm">
                       {botMessage.bot.name}
                     </Text>
-                    <Text size="sm">{botMessage.text}</Text>
+                    <TypedText text={botMessage.text} />
                   </Stack>
                 </Group>
               </Card>

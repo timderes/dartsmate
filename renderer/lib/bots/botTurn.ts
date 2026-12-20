@@ -6,6 +6,12 @@ import { planTarget } from "./planTarget";
 import { throwDart, type Rng, type ThrowResult } from "./throwDart";
 import type { BotProfile } from "./types";
 
+/** Deterministic mood of a round in [-1, 1], so a streaky bot keeps its form for a whole round. */
+export const formOf = (roundIndex: number): number => {
+  const x = Math.sin((roundIndex + 3) * 12.9898) * 43758.5453;
+  return (x - Math.floor(x)) * 2 - 1;
+};
+
 export type BotDart = { result: ThrowResult; intents: Intent[] };
 
 /**
@@ -32,14 +38,21 @@ export const nextBotDart = (
   if (scoreLeft <= 0 || (scoreLeft === 1 && state.matchCheckout === "Double"))
     return undefined;
 
+  const skill = bot.skill.streak
+    ? {
+        ...bot.skill,
+        level:
+          bot.skill.level + bot.skill.streak * formOf(player.rounds.length),
+      }
+    : bot.skill;
   const target = planTarget(
     scoreLeft,
     dartsLeft,
     state.matchCheckout,
-    bot.skill,
+    skill,
     bot.favoriteZone,
   );
-  const result = throwDart(target, bot.skill, rng);
+  const result = throwDart(target, skill, rng);
   const mult =
     result.multiplier === 3
       ? "triple"

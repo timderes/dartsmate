@@ -9,6 +9,7 @@ export const botToProfile = (bot: BotProfile): Profile => ({
   name: { firstName: bot.name, lastName: "" },
   bio: bot.tagline,
   color: bot.color,
+  country: bot.country as Profile["country"],
   avatarImage: bot.portrait,
   createdAt: 0,
   updatedAt: 0,

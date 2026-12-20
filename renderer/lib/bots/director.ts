@@ -50,9 +50,9 @@ export type RoundContext = {
 export type Comment = { event: BotEvent; text: string; style?: boolean };
 
 /**
- * Decides whether the bot says something after a round. Like on chess.com the bot
- * is not chatty: big moments always get a line, small ones only sometimes, and a
- * style remark comes at most every 6 rounds.
+ * Decides whether the bot says something after a round. Bots talk a lot, like on
+ * chess.com: big moments always get a line, good and poor rounds usually, and
+ * chatty bots add small talk now and then.
  */
 export const commentAfterRound = (
   ctx: RoundContext,
@@ -61,29 +61,59 @@ export const commentAfterRound = (
   const { bot, roundBy, round } = ctx;
   const mine = roundBy === "bot";
   let event: BotEvent | undefined;
-  let always = true;
+  let chance = 1;
 
   if (ctx.matchWon) event = mine ? "botWinsMatch" : "playerWinsMatch";
   else if (ctx.legWon) event = mine ? "botWinsLeg" : "playerWinsLeg";
   else if (round.roundTotal === 180) event = mine ? "bot180" : "player180";
   else if (round.isBust) {
     event = mine ? "botBust" : "playerBust";
-    always = false;
+    chance = 0.85;
   } else if (round.roundTotal >= 100) {
     event = mine ? "botScored100" : "playerScored100";
-    always = false;
+    chance = 0.9;
+  } else if (round.roundTotal >= 60) {
+    event = mine ? "botGoodRound" : "playerGoodRound";
+    chance = 0.5;
+  } else if (round.roundTotal <= 20) {
+    event = mine ? "botPoorRound" : "playerPoorRound";
+    chance = 0.6;
   }
 
   if (event) {
     const text = say(bot, event, rng);
-    if (text && (always || rng() < 0.5)) return { event, text };
+    if (text && rng() < chance) return { event, text };
   }
 
-  if (roundBy === "player" && ctx.roundsSinceStyleComment >= 6 && rng() < 0.4) {
+  if (
+    roundBy === "player" &&
+    ctx.roundsSinceStyleComment >= (bot.styleEvery ?? 4) &&
+    rng() < 0.5
+  ) {
     const styleEvent = commentOnStyle(styleOf(ctx.playerRounds));
     const text = styleEvent ? say(bot, styleEvent, rng) : undefined;
     if (styleEvent && text) return { event: styleEvent, text, style: true };
   }
+
+  const chatty = bot.chatty ?? 0;
+  if (chatty > 0 && rng() < 0.08 + 0.3 * chatty) {
+    const text = say(bot, "smallTalk", rng);
+    if (text) return { event: "smallTalk", text };
+  }
+  return undefined;
+};
+
+/** Short remark on one of the bot's own darts; most darts stay unremarked. */
+export const commentOnDart = (
+  bot: BotProfile,
+  result: { zone: number; multiplier: 1 | 2 | 3 },
+  rng: Rng = Math.random,
+): string | undefined => {
+  const talk = 0.12 + 0.2 * (bot.chatty ?? 0);
+  if (rng() >= talk) return undefined;
+  if (result.multiplier === 3 && result.zone !== 0)
+    return say(bot, "botDartTriple", rng);
+  if (result.zone === 0) return say(bot, "botDartMiss", rng);
   return undefined;
 };
 

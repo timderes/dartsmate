@@ -17,9 +17,12 @@ import { BOTS, difficultyOf } from "@/lib/bots/bots";
 import { botToProfile } from "@/lib/bots/botProfile";
 
 const LobbyPlayerList = (): React.JSX.Element => {
-  const { t } = useTranslation(["common"]);
+  const { t, i18n } = useTranslation(["common"]);
   const { state: lobbyState } = useLobby();
   const [opened, { open, close }] = useDisclosure(false);
+
+  const countryName = (iso: string): string =>
+    new Intl.DisplayNames([i18n.language], { type: "region" }).of(iso) ?? iso;
 
   const profiles = useGetAllProfiles();
 
@@ -56,7 +59,7 @@ const LobbyPlayerList = (): React.JSX.Element => {
               <div key={bot.id}>
                 <LobbyPlayerEntry
                   profile={botToProfile(bot)}
-                  subtitle={`Ø ${bot.rating} · ${t(`lobby:bots.difficulty.${difficultyOf(bot.rating)}`)} · ${bot.tagline}`}
+                  subtitle={`Ø ${bot.rating} · ${t(`lobby:bots.difficulty.${difficultyOf(bot.rating)}`)} · ${countryName(bot.country)} · ${bot.tagline}`}
                 />
               </div>
             ))}
