@@ -2,7 +2,11 @@ import { BrowserWindow, app, ipcMain } from "electron";
 import { appSettingsStore } from "./stores";
 import log from "electron-log";
 
-ipcMain.handle("setLocale", (_, locale: { locale: string }) => {
+const isNonEmptyString = (value: unknown): value is string =>
+  typeof value === "string" && value.length > 0 && value.length < 200;
+
+ipcMain.handle("setLocale", (_, locale: unknown) => {
+  if (!isNonEmptyString(locale)) return;
   appSettingsStore.set("locale", locale);
 });
 
@@ -10,7 +14,8 @@ ipcMain.handle("removeAppSettings", () => {
   appSettingsStore.clear();
 });
 
-ipcMain.handle("setDefaultProfileUUID", (_, uuid: { uuid: string }) => {
+ipcMain.handle("setDefaultProfileUUID", (_, uuid: unknown) => {
+  if (!isNonEmptyString(uuid)) return;
   appSettingsStore.set("defaultProfileUUID", uuid);
 });
 
@@ -29,7 +34,8 @@ ipcMain.handle("getLatestSeenChangelogVersion", (): string | undefined => {
   return version;
 });
 
-ipcMain.handle("setLatestSeenChangelogVersion", (_, version: string) => {
+ipcMain.handle("setLatestSeenChangelogVersion", (_, version: unknown) => {
+  if (!isNonEmptyString(version)) return;
   appSettingsStore.set("latestSeenChangelogVersion", version);
   log.info(`Set latest seen changelog version to ${version}`);
 });

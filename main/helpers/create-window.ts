@@ -4,6 +4,7 @@ import {
   BrowserWindowConstructorOptions,
   Menu,
   Rectangle,
+  shell,
 } from "electron";
 import Store from "electron-store";
 
@@ -14,6 +15,15 @@ import {
   IS_APP_RUNNING_IN_PRODUCTION_MODE,
   MINIMAL_WINDOW_SIZE,
 } from "../constants/application";
+
+/**
+ * Returns `true` for urls that belong to the app itself
+ * (`app://` in production, the local dev server in development).
+ */
+const isInternalUrl = (url: string): boolean => {
+  if (IS_APP_RUNNING_IN_PRODUCTION_MODE) return url.startsWith("app://");
+  return url.startsWith("http://localhost:");
+};
 
 export default (
   windowName: string,
@@ -86,9 +96,14 @@ export default (
     ...options,
     ...state,
     webPreferences: {
-      nodeIntegration: true,
-      contextIsolation: true,
       ...options.webPreferences,
+      // Security settings must not be overridable by the caller
+      nodeIntegration: false,
+      contextIsolation: true,
+      sandbox: true,
+      webSecurity: true,
+      allowRunningInsecureContent: false,
+      webviewTag: false,
     },
     // Keep frame and menu bar for easier debugging in dev mode
     autoHideMenuBar: IS_APP_RUNNING_IN_PRODUCTION_MODE ? true : false,
@@ -112,6 +127,30 @@ export default (
   }
 
   win.on("close", saveState);
+
+  // Only allow navigation inside the app, never to external pages
+  win.webContents.on("will-navigate", (event, url) => {
+    if (!isInternalUrl(url)) {
+      log.warn("Blocked navigation to %s", url);
+      event.preventDefault();
+    }
+  });
+
+  // Never open new windows from the renderer; external links go to the browser
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith("https://")) {
+      shell.openExternal(url).catch((err) => {
+        log.error("Failed to open external url %s: %O", url, err);
+      });
+    } else {
+      log.warn("Blocked window.open to %s", url);
+    }
+    return { action: "deny" };
+  });
+
+  win.webContents.on("will-attach-webview", (event) => {
+    event.preventDefault();
+  });
 
   // https://stackoverflow.com/questions/66257921/how-to-disable-next-previous-key-from-mouse-in-electron
   const disableMouseNavigation = async (): Promise<void> => {
