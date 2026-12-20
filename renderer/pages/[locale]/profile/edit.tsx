@@ -70,11 +70,10 @@ const EditProfilePage: NextPage = () => {
     validate: {
       name: {
         firstName: (value) =>
-          value.length < 3 ? "ERR_FIRST_NAME_TOO_SHORT" : null,
-        lastName: (value) =>
-          value.length < 3 ? "ERR_LAST_NAME_TOO_SHORT" : null,
+          value.trim().length < 1 ? "ERR_FIRST_NAME_TOO_SHORT" : null,
       },
-      username: (value) => (value.length < 3 ? "ERR_USERNAME_TOO_SHORT" : null),
+      username: (value) =>
+        value.trim().length < 1 ? "ERR_USERNAME_TOO_SHORT" : null,
     },
   });
 

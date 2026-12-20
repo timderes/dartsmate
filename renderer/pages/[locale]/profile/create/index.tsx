@@ -52,13 +52,12 @@ const CreateProfilePage: NextPage = () => {
     const { hasErrors } = form.validate();
     if (hasErrors) return;
 
-    if (!isGuestProfile) {
-      window.ipc.setDefaultProfileUUID(form.values.uuid);
-    }
-
     addProfileToDatabase(form.values)
       .then(async () => {
         log.info("Successfully added a new profile to the database.");
+        if (!isGuestProfile) {
+          window.ipc.setDefaultProfileUUID(form.values.uuid);
+        }
         await refreshProfile();
         void router.push(formatLocalizedRoute({ locale, route: "/" }));
       })
@@ -77,7 +76,10 @@ const CreateProfilePage: NextPage = () => {
       children: <Text>{t("profile:cancelProfileCreation.text")}</Text>,
       onConfirm: () =>
         void router.push(
-          formatLocalizedRoute({ locale, route: "/profileSetupIntro" }),
+          formatLocalizedRoute({
+            locale,
+            route: isGuestProfile ? "/profile/all" : "/profileSetupIntro",
+          }),
         ),
       labels: {
         confirm: t("confirm"),

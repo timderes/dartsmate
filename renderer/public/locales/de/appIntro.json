@@ -1,5 +1,15 @@
 {
   "welcomeTitle": "Willkommen bei {{APP_NAME}}!",
-  "welcomeText": "Egal ob eine spannende Runde 501 oder eine Trainingsrunde \"Around the Clock\" - {{APP_NAME}} ist dein perfekter Begleiter für Darts. Game on!",
-  "startIntro": "Jetzt starten"
+  "welcomeText": "Ein Name reicht, alles andere geht später im Profil.",
+  "startIntro": "Los geht's",
+  "nameLabel": "Wie heißt du?",
+  "namePlaceholder": "Dein Spielername",
+  "nameRequired": "Gib einen Namen ein.",
+  "languageLabel": "Sprache",
+  "designLabel": "Design",
+  "design": {
+    "auto": "System",
+    "light": "Hell",
+    "dark": "Dunkel"
+  }
 }
