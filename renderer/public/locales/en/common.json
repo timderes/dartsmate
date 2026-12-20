@@ -26,6 +26,7 @@
   "routes": {
     "home": "Home",
     "newMatch": "New Match",
+    "multiplayer": "Multiplayer",
     "practice": "Practice",
     "history": "Match History",
     "profiles": "Profiles",

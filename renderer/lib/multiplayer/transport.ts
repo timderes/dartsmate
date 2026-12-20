@@ -7,6 +7,7 @@ export type Transport = {
   send: (peerId: string | null, message: unknown) => void;
   onMessage: (handler: (peerId: string, message: unknown) => void) => void;
   onPeerLeave: (handler: (peerId: string) => void) => void;
+  onPeerJoin: (handler: (peerId: string) => void) => void;
   close: () => void;
 };
 
@@ -37,6 +38,7 @@ export const createFakeTransportPair = (
       },
       onMessage: (h) => handlers.message.push(h),
       onPeerLeave: (h) => handlers.leave.push(h),
+      onPeerJoin: () => undefined,
       close: () => undefined,
       drop: () => hostHandlers.leave.forEach((h) => h(id)),
     };
@@ -54,6 +56,7 @@ export const createFakeTransportPair = (
     },
     onMessage: (h) => hostHandlers.message.push(h),
     onPeerLeave: (h) => hostHandlers.leave.push(h),
+    onPeerJoin: () => undefined,
     close: () => undefined,
   };
 

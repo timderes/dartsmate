@@ -1,0 +1,45 @@
+{
+  "title": "Mehrspieler",
+  "subtitle": "Spiele mit einer zweiten Person über das Internet. Nur Spielername und Farbe werden übertragen.",
+  "host": { "title": "Raum erstellen", "text": "Du bist Gastgeber" },
+  "join": { "title": "Raum beitreten", "text": "Mit 6-stelligem Code" },
+  "privacy": "Ohne Konto und ohne eigenen Server. Dein echter Name wird nicht übertragen.",
+  "hosting": {
+    "code": "Dein Code",
+    "password": "Passwort",
+    "share": "Gib Code und Passwort an deine Mitspielerin oder deinen Mitspieler weiter.",
+    "waiting": "Warte auf Mitspieler …",
+    "wantsToJoin": "{{NAME}} möchte beitreten",
+    "allow": "Zulassen",
+    "deny": "Ablehnen",
+    "players": "Spieler im Raum",
+    "start": "Spiel starten"
+  },
+  "joining": {
+    "code": "Code",
+    "password": "Passwort",
+    "profile": "Dein Profil",
+    "button": "Beitreten",
+    "invalid": "Gib einen 6-stelligen Code und ein Passwort mit mindestens 8 Zeichen ein.",
+    "waitingForHost": "Warte auf die Zulassung durch den Gastgeber …",
+    "waitingForStart": "Zugelassen. Warte auf den Spielstart …",
+    "noProfile": "Lege zuerst ein Profil an."
+  },
+  "rejected": {
+    "declined": "Der Gastgeber hat deinen Beitritt abgelehnt.",
+    "notExpected": "Dieser Raum ist nicht mehr offen.",
+    "alreadySeated": "Du bist schon im Raum.",
+    "notYourTurn": "Du bist nicht an der Reihe.",
+    "stale": "Die Eingabe kam zu spät.",
+    "version": "Die App-Versionen passen nicht zusammen.",
+    "invalid": "Ungültige Nachricht.",
+    "notSeated": "Du bist nicht im Raum.",
+    "matchOver": "Das Spiel ist vorbei."
+  },
+  "match": {
+    "yourTurn": "Du bist dran",
+    "waitingFor": "{{NAME}} ist dran",
+    "finished": "Das Spiel ist beendet",
+    "leave": "Raum verlassen"
+  }
+}

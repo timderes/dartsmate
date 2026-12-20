@@ -1,0 +1,45 @@
+{
+  "title": "Multiplayer",
+  "subtitle": "Play with one other person over the internet. Only your username and color are sent.",
+  "host": { "title": "Create room", "text": "You are the host" },
+  "join": { "title": "Join room", "text": "With a 6-digit code" },
+  "privacy": "No account and no own server. Your real name is never sent.",
+  "hosting": {
+    "code": "Your code",
+    "password": "Password",
+    "share": "Share the code and password with your opponent.",
+    "waiting": "Waiting for a player …",
+    "wantsToJoin": "{{NAME}} wants to join",
+    "allow": "Allow",
+    "deny": "Decline",
+    "players": "Players in the room",
+    "start": "Start match"
+  },
+  "joining": {
+    "code": "Code",
+    "password": "Password",
+    "profile": "Your profile",
+    "button": "Join",
+    "invalid": "Enter a 6-digit code and a password with at least 8 characters.",
+    "waitingForHost": "Waiting for the host to let you in …",
+    "waitingForStart": "You're in. Waiting for the match to start …",
+    "noProfile": "Create a profile first."
+  },
+  "rejected": {
+    "declined": "The host declined your request.",
+    "notExpected": "This room is no longer open.",
+    "alreadySeated": "You're already in the room.",
+    "notYourTurn": "It's not your turn.",
+    "stale": "That input arrived too late.",
+    "version": "The app versions don't match.",
+    "invalid": "Invalid message.",
+    "notSeated": "You're not in the room.",
+    "matchOver": "The match is over."
+  },
+  "match": {
+    "yourTurn": "Your turn",
+    "waitingFor": "{{NAME}} is throwing",
+    "finished": "The match is over",
+    "leave": "Leave room"
+  }
+}

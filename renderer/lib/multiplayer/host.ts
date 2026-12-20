@@ -1,5 +1,6 @@
 import { gameReducer } from "@/hooks/useDartGame";
 import type { GameAction, GameState } from "@/types/GameState";
+import type { Player } from "@/types/match";
 import {
   PROTOCOL_VERSION,
   parseGuestMessage,
@@ -17,7 +18,16 @@ export type HostOptions = {
   /** The host user confirms every join. Return false to decline. */
   approveJoin: (profile: PublicProfile) => boolean | Promise<boolean>;
   onStateChange?: (state: GameState) => void;
-  /** Milliseconds since the current turn started, used for `NEXT_TURN`. */
+  /** Uuid of the player sitting at the host device. Its intents go through `submitLocal`. */
+  localPlayerUuid?: string;
+  /**
+   * Lobby mode: while the match has not started, guests who are not yet in the match are
+   * added as players built by this function.
+   */
+  createPlayer?: (profile: PublicProfile) => Player;
+  /** Maximum number of players in lobby mode. */
+  maxPlayers?: number;
+  /** Seconds since the current turn started, used for `NEXT_TURN`. */
   getElapsedTime?: () => number;
 };
 
@@ -47,8 +57,12 @@ export const createHost = (options: HostOptions) => {
   const seats = new Map<string, string>(); // peerId -> player uuid
   const pending = new Set<string>(); // peers whose join is being confirmed
 
-  const reply = (peerId: string, message: HostMessage) =>
-    transport.send(peerId, message);
+  const LOCAL = "local";
+  if (options.localPlayerUuid) seats.set(LOCAL, options.localPlayerUuid);
+
+  const reply = (peerId: string, message: HostMessage) => {
+    if (peerId !== LOCAL) transport.send(peerId, message);
+  };
   const reject = (peerId: string, reason: RejectReason) =>
     reply(peerId, { v: PROTOCOL_VERSION, type: "rejected", reason });
 
@@ -75,8 +89,13 @@ export const createHost = (options: HostOptions) => {
   const handleJoin = async (peerId: string, profile: PublicProfile) => {
     if (pending.has(peerId) || seats.has(peerId))
       return reject(peerId, "alreadySeated");
-    const player = state.players.find((p) => p.uuid === profile.uuid);
-    if (!player) return reject(peerId, "notExpected");
+    const known = state.players.find((p) => p.uuid === profile.uuid);
+    const canAdd =
+      !known &&
+      options.createPlayer !== undefined &&
+      state.matchStatus === "undefined" &&
+      state.players.length < (options.maxPlayers ?? 2);
+    if (!known && !canAdd) return reject(peerId, "notExpected");
     if ([...seats.values()].includes(profile.uuid))
       return reject(peerId, "alreadySeated");
     pending.add(peerId);
@@ -87,11 +106,21 @@ export const createHost = (options: HostOptions) => {
       pending.delete(peerId);
     }
     if (!approved) return reject(peerId, "declined");
+    if (!known && options.createPlayer) {
+      const created = options.createPlayer(profile);
+      state = {
+        ...state,
+        players: [
+          ...state.players,
+          { ...created, scoreLeft: state.initialScore },
+        ],
+      };
+    }
     seats.set(peerId, profile.uuid);
     reply(peerId, {
       v: PROTOCOL_VERSION,
       type: "joined",
-      seat: state.players.indexOf(player),
+      seat: state.players.findIndex((p) => p.uuid === profile.uuid),
     });
     broadcast();
   };
@@ -130,6 +159,14 @@ export const createHost = (options: HostOptions) => {
     applyLocal: (action: GameAction) => apply(action),
     /** Sends the current state to everyone, e.g. after the match was started. */
     publish: broadcast,
+    /** Intent of the host's own player. Same rules as for guests: only on turn. */
+    submitLocal: (intent: Intent) => handleIntent(LOCAL, turnId, intent),
+    /** Starts the match once everyone has joined. */
+    startMatch: () => {
+      if (state.matchStatus === "started" || state.players.length < 2) return;
+      state = { ...state, matchStatus: "started" };
+      broadcast();
+    },
     close: () => transport.close(),
   };
 };

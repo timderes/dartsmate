@@ -47,6 +47,9 @@ export const createTrysteroTransport = (config: RoomConfig): Transport => {
         handler(context.peerId, data),
       );
     },
+    onPeerJoin: (handler) => {
+      room.onPeerJoin(({ peerId }) => handler(peerId));
+    },
     onPeerLeave: (handler) => {
       room.onPeerLeave(({ peerId }) => handler(peerId));
     },

@@ -3,6 +3,7 @@ import {
   // IconChartBar,
   IconHistory,
   IconHome,
+  IconWifi,
   IconSettings,
   IconTarget,
   IconUsers,
@@ -33,6 +34,11 @@ const navbarRoutes = [
     route: "/practice",
   },
   */
+  {
+    icon: <IconWifi />,
+    label: "routes.multiplayer",
+    route: "/multiplayer",
+  },
   {
     icon: <IconHistory />,
     label: "routes.history",

@@ -1,0 +1,222 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { v4 as getUUID } from "uuid";
+import type { GameState } from "@/types/GameState";
+import type { Profile } from "@/types/profile";
+import createMatchPlayer from "@/lib/lobby/createMatchPlayer";
+import { createGuest, type MultiplayerGuest } from "@/lib/multiplayer/guest";
+import { createHost, type MultiplayerHost } from "@/lib/multiplayer/host";
+import type {
+  Intent,
+  MatchSnapshot,
+  PublicProfile,
+  RejectReason,
+} from "@/lib/multiplayer/protocol";
+import {
+  generateRoomCode,
+  generateRoomPassword,
+  isValidRoomCode,
+  isValidRoomPassword,
+} from "@/lib/multiplayer/roomCredentials";
+import { toSnapshot } from "@/lib/multiplayer/snapshot";
+import { createTrysteroTransport } from "@/lib/multiplayer/trysteroTransport";
+import type { Transport } from "@/lib/multiplayer/transport";
+import { APP_VERSION } from "@/utils/constants";
+
+export type SessionPhase = "menu" | "hosting" | "joining" | "playing" | "ended";
+
+export type PendingJoin = {
+  profile: PublicProfile;
+  decide: (allow: boolean) => void;
+};
+
+const toPublicProfile = (profile: Profile): PublicProfile => ({
+  uuid: profile.uuid,
+  username: profile.username,
+  color: profile.color,
+});
+
+/** Builds a player for a remote participant. Only the shared fields are known. */
+const createRemotePlayer = (shared: PublicProfile) =>
+  createMatchPlayer({
+    uuid: shared.uuid,
+    username: shared.username,
+    color: shared.color,
+    name: { firstName: "", lastName: "" },
+    bio: "",
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+    isGuestProfile: true,
+    statistics: {
+      average: 0,
+      playedMatches: 0,
+      playedTrainings: 0,
+      thrownDarts: 0,
+      thrownOneHundredAndEighty: 0,
+    },
+  });
+
+const createLobbyState = (hostProfile: Profile): GameState => {
+  const now = Date.now();
+  const hostPlayer = createMatchPlayer(hostProfile);
+  return {
+    players: [{ ...hostPlayer, scoreLeft: 501 }],
+    currentPlayerIndex: 0,
+    currentLegIndex: 0,
+    currentSetIndex: 0,
+    currentLegStartingPlayerIndex: 0,
+    matchRound: [],
+    multiplier: { double: false, triple: false },
+    matchStatus: "undefined",
+    initialScore: 501,
+    matchCheckout: "Double",
+    uuid: getUUID(),
+    appVersion: APP_VERSION,
+    createdAt: now,
+    updatedAt: now,
+    isHydrated: true,
+    legs: 3,
+    sets: 1,
+    checkout: undefined,
+  };
+};
+
+/**
+ * Owns one multiplayer connection, as host or as guest. The connection lives as long as the
+ * component using this hook, so keep all multiplayer views inside one page.
+ */
+export const useMultiplayerSession = () => {
+  const [phase, setPhase] = useState<SessionPhase>("menu");
+  const [role, setRole] = useState<"host" | "guest" | undefined>();
+  const [code, setCode] = useState("");
+  const [password, setPassword] = useState("");
+  const [pendingJoin, setPendingJoin] = useState<PendingJoin | undefined>();
+  const [snapshot, setSnapshot] = useState<MatchSnapshot | undefined>();
+  const [rejection, setRejection] = useState<RejectReason | undefined>();
+  const [myUuid, setMyUuid] = useState("");
+
+  const transportRef = useRef<Transport | undefined>(undefined);
+  const hostRef = useRef<MultiplayerHost | undefined>(undefined);
+  const guestRef = useRef<MultiplayerGuest | undefined>(undefined);
+  const turnStartRef = useRef(Date.now());
+
+  const leave = useCallback(() => {
+    hostRef.current?.close();
+    guestRef.current?.close();
+    transportRef.current?.close();
+    hostRef.current = undefined;
+    guestRef.current = undefined;
+    transportRef.current = undefined;
+    setPhase("menu");
+    setRole(undefined);
+    setSnapshot(undefined);
+    setPendingJoin(undefined);
+    setRejection(undefined);
+  }, []);
+
+  useEffect(() => leave, [leave]);
+
+  const startHosting = useCallback((profile: Profile) => {
+    const roomCode = generateRoomCode();
+    const roomPassword = generateRoomPassword();
+    const transport = createTrysteroTransport({
+      code: roomCode,
+      password: roomPassword,
+    });
+    transportRef.current = transport;
+    const initialState = createLobbyState(profile);
+
+    const host = createHost({
+      transport,
+      initialState,
+      localPlayerUuid: profile.uuid,
+      createPlayer: createRemotePlayer,
+      getElapsedTime: () =>
+        Math.round((Date.now() - turnStartRef.current) / 1000),
+      approveJoin: (shared) =>
+        new Promise<boolean>((resolve) => {
+          setPendingJoin({
+            profile: shared,
+            decide: (allow) => {
+              setPendingJoin(undefined);
+              resolve(allow);
+            },
+          });
+        }),
+      onStateChange: (state) => {
+        turnStartRef.current = Date.now();
+        setSnapshot(toSnapshot(state));
+      },
+    });
+    hostRef.current = host;
+    setSnapshot(toSnapshot(initialState));
+    setMyUuid(profile.uuid);
+    setRole("host");
+    setCode(roomCode);
+    setPassword(roomPassword);
+    setPhase("hosting");
+  }, []);
+
+  const startMatch = useCallback(() => {
+    hostRef.current?.startMatch();
+    setPhase("playing");
+  }, []);
+
+  const joinRoom = useCallback(
+    (roomCode: string, roomPassword: string, profile: Profile) => {
+      if (!isValidRoomCode(roomCode) || !isValidRoomPassword(roomPassword)) {
+        return false;
+      }
+      const transport = createTrysteroTransport({
+        code: roomCode,
+        password: roomPassword,
+      });
+      transportRef.current = transport;
+      const guest = createGuest({
+        transport,
+        profile: toPublicProfile(profile),
+        onSnapshot: (next) => {
+          setSnapshot(next);
+          setPhase(next.matchStatus === "undefined" ? "joining" : "playing");
+        },
+        onRejected: (reason) => {
+          setRejection(reason);
+        },
+      });
+      transport.onPeerJoin(() => guest.join());
+      guestRef.current = guest;
+      setMyUuid(profile.uuid);
+      setRole("guest");
+      setCode(roomCode);
+      setRejection(undefined);
+      setPhase("joining");
+      return true;
+    },
+    [],
+  );
+
+  const sendIntent = useCallback((intent: Intent) => {
+    if (hostRef.current) hostRef.current.submitLocal(intent);
+    else guestRef.current?.sendIntent(intent);
+  }, []);
+
+  const matchEnded = snapshot?.matchStatus === "finished";
+  useEffect(() => {
+    if (matchEnded) setPhase("ended");
+  }, [matchEnded]);
+
+  return {
+    phase,
+    role,
+    code,
+    password,
+    pendingJoin,
+    snapshot,
+    rejection,
+    myUuid,
+    startHosting,
+    startMatch,
+    joinRoom,
+    sendIntent,
+    leave,
+  };
+};

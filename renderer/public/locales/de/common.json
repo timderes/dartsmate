@@ -26,6 +26,7 @@
   "routes": {
     "home": "Startseite",
     "newMatch": "Neues Spiel",
+    "multiplayer": "Mehrspieler",
     "practice": "Übung",
     "history": "Spielverlauf",
     "profiles": "Profile",
