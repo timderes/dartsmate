@@ -1,5 +1,7 @@
 import { Button, Center, Group, Stack } from "@mantine/core";
 import { useTranslation } from "next-i18next/pages";
+import { useEffect } from "react";
+import { getBot } from "@/lib/bots/bots";
 import useBullOff from "@/hooks/useBullOff";
 import useLobby from "@/hooks/useLobby";
 import BullOffHeader from "./BullOfHeader";
@@ -12,6 +14,17 @@ const BullOffActiveStep = () => {
 
   const players = state.players ?? [];
   const totalPlayers = players.length;
+  const isBotTurn = Boolean(
+    players[currentPlayerIndex] && getBot(players[currentPlayerIndex].uuid),
+  );
+
+  // A bot throws its bull on its own; the human just sees whose turn it is.
+  useEffect(() => {
+    if (!isBotTurn) return;
+    const timer = setTimeout(handleNextTurn, 1800);
+    return () => clearTimeout(timer);
+  }, [isBotTurn, currentPlayerIndex, handleNextTurn]);
+
   const playerName = players[currentPlayerIndex]?.name.firstName;
 
   return (
@@ -25,7 +38,7 @@ const BullOffActiveStep = () => {
       />
       <Group justify="center">
         <Button
-          disabled={currentPlayerIndex === totalPlayers}
+          disabled={currentPlayerIndex === totalPlayers || isBotTurn}
           onClick={handleNextTurn}
         >
           {t("common:next")}
