@@ -115,7 +115,7 @@ export default tseslint.config(
   // 5. Configuration for JavaScript files
 
   {
-    files: ["next-i18next.config.js"],
+    files: ["next-i18next.config.js", "scripts/**/*.cjs"],
 
     // This file must remain CommonJS for next-i18next to properly load it.
 
