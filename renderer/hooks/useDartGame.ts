@@ -125,6 +125,36 @@ export const gameReducer = (
       return { ...newState, checkout: isCheckoutPossible(newState) };
     }
 
+    case "SET_ROUND_TOTAL": {
+      // Round-sum input: one synthetic throw carrying the whole round score.
+      // No per-field information exists, so zone/multiplier flags stay empty
+      // (except a finishing total, which counts as a valid checkout).
+      const total = Math.trunc(action.payload.total);
+      if (!Number.isFinite(total) || total < 0 || total > 180) return state;
+
+      const currentPlayer = state.players[state.currentPlayerIndex];
+      if (!currentPlayer) return state;
+
+      const finishes = total > 0 && total === currentPlayer.scoreLeft;
+      const syntheticThrow: DartThrow = {
+        dartboardZone: SCORE_MISSED,
+        score: total,
+        isBullseye: false,
+        isOuterBull: false,
+        isMissed: total === 0,
+        isDouble: finishes,
+        isTriple: false,
+      };
+
+      const newState: GameState = {
+        ...state,
+        matchRound: [syntheticThrow],
+        multiplier: { double: false, triple: false },
+      } as GameState;
+
+      return { ...newState, checkout: isCheckoutPossible(newState) };
+    }
+
     case "UNDO_THROW": {
       if (state.matchRound.length === 0) return state;
 
@@ -372,6 +402,8 @@ export const useDartGame = () => {
     throwDart: (zone: number) =>
       dispatch({ type: "THROW_DART", payload: { zone } }),
     undoThrow: () => dispatch({ type: "UNDO_THROW" }),
+    setRoundTotal: (total: number) =>
+      dispatch({ type: "SET_ROUND_TOTAL", payload: { total } }),
     toggleMultiplier: (type: "double" | "triple") =>
       dispatch({ type: "TOGGLE_MULTIPLIER", payload: type }),
     nextTurn: () => {

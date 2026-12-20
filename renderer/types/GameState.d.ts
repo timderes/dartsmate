@@ -19,6 +19,7 @@ export type GameAction =
   | { type: "INIT_GAME"; payload: Match }
   | { type: "THROW_DART"; payload: { zone: number } }
   | { type: "UNDO_THROW" }
+  | { type: "SET_ROUND_TOTAL"; payload: { total: number } }
   | { type: "TOGGLE_MULTIPLIER"; payload: "double" | "triple" }
   | { type: "NEXT_TURN"; payload: { elapsedTime: number } }
   | { type: "ABORT_MATCH" };

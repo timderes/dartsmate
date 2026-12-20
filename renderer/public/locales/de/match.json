@@ -43,5 +43,14 @@
     "title": "Das Ausbullen ist abgeschlossen!",
     "helpText": "Verschiebe nun die Spieler, in die richtige Reihenfolge, um zu starten. Der Spieler, der dem Bullseye am nächsten war, beginnt das erste Leg."
   },
-  "skipBullOff": "Ausbullen überspringen"
+  "skipBullOff": "Ausbullen überspringen",
+  "input": {
+    "exact": "Genau",
+    "board": "Dartboard",
+    "total": "Rundensumme",
+    "totalLabel": "Summe der Runde (0–180)",
+    "totalHint": "Keine Felderstatistik bei dieser Eingabe",
+    "apply": "Übernehmen",
+    "miss": "Daneben"
+  }
 }

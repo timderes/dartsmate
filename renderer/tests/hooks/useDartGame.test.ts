@@ -310,3 +310,87 @@ describe("useDartGame Reducer", () => {
     expect(state.matchStatus).toBe("finished");
   });
 });
+
+describe("SET_ROUND_TOTAL", () => {
+  const mk = (scoreLeft: number, checkout: "Double" | "Single" = "Double") => ({
+    players: [
+      { ...createMockPlayer("1", "A"), scoreLeft },
+      createMockPlayer("2", "B"),
+    ],
+    currentPlayerIndex: 0,
+    currentLegIndex: 0,
+    currentLegStartingPlayerIndex: 0,
+    currentSetIndex: 0,
+    matchRound: [],
+    multiplier: { double: false, triple: false },
+    matchStatus: "started" as const,
+    initialScore: 501,
+    matchCheckout: checkout,
+    uuid: "m",
+    appVersion: "0",
+    createdAt: 0,
+    updatedAt: 0,
+    isHydrated: true,
+    legs: 1,
+    sets: 1,
+    checkout: undefined,
+  });
+
+  it("subtracts the total after NEXT_TURN", () => {
+    const s = gameReducer(mk(501), {
+      type: "SET_ROUND_TOTAL",
+      payload: { total: 100 },
+    });
+    const n = gameReducer(s, {
+      type: "NEXT_TURN",
+      payload: { elapsedTime: 1 },
+    });
+    expect(n.players[0].scoreLeft).toBe(401);
+    expect(n.players[0].rounds[0].throwDetails).toHaveLength(3);
+  });
+
+  it("replaces an earlier total instead of adding", () => {
+    let s = gameReducer(mk(501), {
+      type: "SET_ROUND_TOTAL",
+      payload: { total: 100 },
+    });
+    s = gameReducer(s, { type: "SET_ROUND_TOTAL", payload: { total: 60 } });
+    expect(s.matchRound).toHaveLength(1);
+    expect(s.matchRound[0].score).toBe(60);
+  });
+
+  it("rejects invalid totals", () => {
+    const base = mk(501);
+    for (const total of [-1, 181, NaN, Infinity]) {
+      expect(
+        gameReducer(base, { type: "SET_ROUND_TOTAL", payload: { total } }),
+      ).toBe(base);
+    }
+  });
+
+  it("finishing total wins the leg", () => {
+    const s = gameReducer(mk(40), {
+      type: "SET_ROUND_TOTAL",
+      payload: { total: 40 },
+    });
+    const n = gameReducer(s, {
+      type: "NEXT_TURN",
+      payload: { elapsedTime: 1 },
+    });
+    expect(n.players[0].isWinner).toBe(true);
+    expect(n.players[0].scoreLeft).toBe(0);
+  });
+
+  it("overshooting total is a bust", () => {
+    const s = gameReducer(mk(40), {
+      type: "SET_ROUND_TOTAL",
+      payload: { total: 60 },
+    });
+    const n = gameReducer(s, {
+      type: "NEXT_TURN",
+      payload: { elapsedTime: 1 },
+    });
+    expect(n.players[0].scoreLeft).toBe(40);
+    expect(n.players[0].rounds[0].isBust).toBe(true);
+  });
+});

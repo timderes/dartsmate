@@ -43,5 +43,14 @@
     "title": "Bull-Off finished!",
     "helpText": "Now order the players in the correct sequence to start. The player who was closest to the bullseye starts the first leg."
   },
-  "skipBullOff": "Skip Bull-Off"
+  "skipBullOff": "Skip Bull-Off",
+  "input": {
+    "exact": "Exact",
+    "board": "Dartboard",
+    "total": "Round total",
+    "totalLabel": "Round total (0–180)",
+    "totalHint": "No per-field statistics with this input",
+    "apply": "Apply",
+    "miss": "Miss"
+  }
 }

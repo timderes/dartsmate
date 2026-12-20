@@ -11,6 +11,8 @@ import {
   LoadingOverlay,
   type MantineColorScheme,
   NumberFormatter,
+  NumberInput,
+  SegmentedControl,
   Progress,
   SimpleGrid,
   Stack,
@@ -24,11 +26,14 @@ import {
 } from "@mantine/core";
 import { useTranslation } from "next-i18next/pages";
 import { useLocalStorage } from "@mantine/hooks";
+import { useState } from "react";
 import { useRouter } from "next/router";
 import { modals } from "@mantine/modals";
 import { IconCrown, IconEraser, IconPlayerPlay } from "@tabler/icons-react";
 import log from "electron-log/renderer";
 import type { Match } from "@/types/match";
+import DartboardInput from "@/components/multiplayer/DartboardInput";
+import { boardTapToIntents } from "@/lib/multiplayer/boardIntents";
 import OnlyControlsLayout from "@/components/layouts/OnlyControlsLayout";
 import ProfileAvatar from "@/components/content/ProfileAvatar";
 import { useDartGame } from "@/hooks/useDartGame";
@@ -75,6 +80,30 @@ const PlayingPage: NextPage = () => {
   // Derived state for the UI
   const scores = getScores(matchRound);
   const totalRoundScore = getTotalRoundScore(scores);
+
+  const [inputMode, setInputMode] = useLocalStorage<
+    "exact" | "board" | "total"
+  >({
+    key: "dartsmate-input-mode",
+    defaultValue: "exact",
+  });
+  const [totalDraft, setTotalDraft] = useState<number | string>("");
+
+  const handleBoardTap = (
+    zone: number,
+    multiplier: "single" | "double" | "triple",
+  ) => {
+    for (const intent of boardTapToIntents(scoreMultiplier, zone, multiplier)) {
+      if (intent.kind === "multiplier") actions.toggleMultiplier(intent.which);
+      else if (intent.kind === "throw") actions.throwDart(intent.zone);
+    }
+  };
+
+  const applyTotal = () => {
+    const n = Number(totalDraft);
+    if (totalDraft === "" || !Number.isFinite(n)) return;
+    actions.setRoundTotal(n);
+  };
 
   if (!isHydrated) {
     return <LoadingOverlay />;
@@ -304,22 +333,63 @@ const PlayingPage: NextPage = () => {
         </Grid.Col>
         <Grid.Col component="aside" span="auto" p="lg">
           <Stack gap="sm">
-            <SimpleGrid
-              cols={{
-                xs: 4,
-                lg: 3,
-              }}
-            >
-              {DARTBOARD_ZONES.map((zone) => (
-                <Button
-                  onClick={() => actions.throwDart(zone)}
-                  variant="default"
-                  key={zone}
-                >
-                  {zone}
+            <SegmentedControl
+              fullWidth
+              value={inputMode}
+              onChange={(v) =>
+                setInputMode(
+                  v === "board" ? "board" : v === "total" ? "total" : "exact",
+                )
+              }
+              data={[
+                { value: "exact", label: t("match:input.exact") },
+                { value: "board", label: t("match:input.board") },
+                { value: "total", label: t("match:input.total") },
+              ]}
+            />
+            {inputMode === "exact" && (
+              <SimpleGrid
+                cols={{
+                  xs: 4,
+                  lg: 3,
+                }}
+              >
+                {DARTBOARD_ZONES.map((zone) => (
+                  <Button
+                    onClick={() => actions.throwDart(zone)}
+                    variant="default"
+                    key={zone}
+                  >
+                    {zone}
+                  </Button>
+                ))}
+              </SimpleGrid>
+            )}
+            {inputMode === "board" && (
+              <DartboardInput
+                disabled={matchRound.length >= THROWS_PER_ROUND}
+                onTap={handleBoardTap}
+              />
+            )}
+            {inputMode === "total" && (
+              <Stack gap="xs">
+                <NumberInput
+                  min={0}
+                  max={180}
+                  allowDecimal={false}
+                  value={totalDraft}
+                  onChange={setTotalDraft}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") applyTotal();
+                  }}
+                  label={t("match:input.totalLabel")}
+                  description={t("match:input.totalHint")}
+                />
+                <Button variant="default" onClick={applyTotal}>
+                  {t("match:input.apply")}
                 </Button>
-              ))}
-            </SimpleGrid>
+              </Stack>
+            )}
             <Text
               fz={{ md: rem(40), lg: rem(40), xl: rem(80) }}
               ta="center"
@@ -363,19 +433,23 @@ const PlayingPage: NextPage = () => {
                 );
               })}
             </Group>
-            <SimpleGrid cols={3}>
-              <Button
-                onClick={() => actions.toggleMultiplier("double")}
-                variant={scoreMultiplier.double ? undefined : "default"}
-              >
-                {t("match:multipliers.double")}
-              </Button>
-              <Button
-                onClick={() => actions.toggleMultiplier("triple")}
-                variant={scoreMultiplier.triple ? undefined : "default"}
-              >
-                {t("match:multipliers.triple")}
-              </Button>
+            <SimpleGrid cols={inputMode === "exact" ? 3 : 1}>
+              {inputMode === "exact" && (
+                <>
+                  <Button
+                    onClick={() => actions.toggleMultiplier("double")}
+                    variant={scoreMultiplier.double ? undefined : "default"}
+                  >
+                    {t("match:multipliers.double")}
+                  </Button>
+                  <Button
+                    onClick={() => actions.toggleMultiplier("triple")}
+                    variant={scoreMultiplier.triple ? undefined : "default"}
+                  >
+                    {t("match:multipliers.triple")}
+                  </Button>
+                </>
+              )}
               <Tooltip label={t("match:removeThrows")} withArrow>
                 <Button
                   disabled={matchRound.length === 0}
@@ -411,6 +485,10 @@ const PlayingPage: NextPage = () => {
 
 export default PlayingPage;
 
-export const getStaticProps = makeStaticProperties(["common", "match"]);
+export const getStaticProps = makeStaticProperties([
+  "common",
+  "match",
+  "multiplayer",
+]);
 
 export { getStaticPaths } from "@/lib/getStatic";
