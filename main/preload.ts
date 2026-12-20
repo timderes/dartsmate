@@ -6,18 +6,21 @@ import type {
   UpdateInfo,
 } from "electron-updater";
 
+/**
+ * The only channels the renderer may send fire-and-forget messages on.
+ */
+const ALLOWED_SEND_CHANNELS = [
+  "close-app",
+  "minimize-app-window",
+  "reload-app",
+] as const;
+
 const handler = {
   send(channel: string, value: unknown) {
+    if (!(ALLOWED_SEND_CHANNELS as readonly string[]).includes(channel)) {
+      throw new Error(`IPC channel "${channel}" is not allowed.`);
+    }
     ipcRenderer.send(channel, value);
-  },
-  on(channel: string, callback: (...args: unknown[]) => void) {
-    const subscription = (_event: IpcRendererEvent, ...args: unknown[]) =>
-      callback(...args);
-    ipcRenderer.on(channel, subscription);
-
-    return () => {
-      ipcRenderer.removeListener(channel, subscription);
-    };
   },
   setLocale(locale: string) {
     void ipcRenderer.invoke("setLocale", locale);

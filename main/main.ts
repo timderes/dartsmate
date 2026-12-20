@@ -77,7 +77,6 @@ void (async () => {
     minWidth: MINIMAL_WINDOW_SIZE.width,
     webPreferences: {
       contextIsolation: true,
-      nodeIntegration: true,
       preload: path.join(__dirname, "preload.js"),
     },
   });
