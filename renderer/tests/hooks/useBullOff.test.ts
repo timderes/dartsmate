@@ -235,7 +235,12 @@ describe("useBullOff", () => {
 
     hook.startMatch();
 
-    expect(setCurrentMatch).toHaveBeenCalledWith(state);
+    expect(setCurrentMatch).toHaveBeenCalledWith({
+      ...state,
+      uuid: expect.any(String) as string,
+      createdAt: expect.any(Number) as number,
+      updatedAt: expect.any(Number) as number,
+    });
     expect(push).toHaveBeenCalledWith("/de/match/playing");
   });
 

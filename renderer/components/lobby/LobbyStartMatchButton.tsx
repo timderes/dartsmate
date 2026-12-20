@@ -1,4 +1,5 @@
 import useLobby from "@/hooks/useLobby";
+import createMatchFromLobby from "@/lib/lobby/createMatchFromLobby";
 import { Match } from "@/types/match";
 import { Button } from "@mantine/core";
 import { useSessionStorage } from "@mantine/hooks";
@@ -42,7 +43,7 @@ const LobbyStartMatchButton = () => {
   const handleMatchStart = () => {
     if (!lobbyState) return;
 
-    setCurrentMatch(lobbyState);
+    setCurrentMatch(createMatchFromLobby(lobbyState));
 
     const destination = shouldStartBullOff
       ? `/${locale}/match/bullOff`

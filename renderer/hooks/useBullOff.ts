@@ -1,4 +1,5 @@
 import useLobby from "@/hooks/useLobby";
+import createMatchFromLobby from "@/lib/lobby/createMatchFromLobby";
 import type { Match } from "@/types/match";
 import { useSessionStorage } from "@mantine/hooks";
 import { useRouter } from "next/router";
@@ -78,7 +79,7 @@ const useBullOff = (): BullOffState => {
   );
 
   const startMatch = useCallback(() => {
-    setCurrentMatch(state);
+    setCurrentMatch(createMatchFromLobby(state));
     router.push(`/${locale}/match/playing`).catch((err) => {
       log.error("Navigation error:", err);
     });
