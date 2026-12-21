@@ -1,10 +1,11 @@
 import type { Match } from "@/types/match";
 import { getBot } from "@/lib/bots/bots";
 import {
-  computePlayerMatchStats,
+  mergeMatchStats,
   per3,
   type PlayerMatchStats,
 } from "./playerMatchStats";
+import { analyzeMatch } from "./analyzeMatch";
 
 export type OpponentRecord = {
   uuid: string;
@@ -47,6 +48,8 @@ export type PlayerOverview = {
   opponents: OpponentRecord[];
   botSummary: { played: number; wins: number };
   recent: RecentMatch[];
+  /** Exact aggregate over all finished matches (checkout, legs, throw-in, heat map ...). */
+  pro: PlayerMatchStats;
 };
 
 const sum = (xs: number[]) => xs.reduce((s, x) => s + x, 0);
@@ -65,16 +68,9 @@ export const computePlayerOverview = (
     .sort((a, b) => a.createdAt - b.createdAt);
 
   const entries = matches.map((m) => {
-    const me = m.players.find((p) => p.uuid === uuid)!;
-    return {
-      match: m,
-      me,
-      stats: computePlayerMatchStats(
-        me.rounds,
-        m.initialScore,
-        m.matchCheckout,
-      ),
-    };
+    const analyzed = analyzeMatch(m);
+    const mine = analyzed.players.find((p) => p.player.uuid === uuid)!;
+    return { match: m, me: mine.player, stats: mine.stats };
   });
 
   const all: PlayerMatchStats[] = entries.map((e) => e.stats);
@@ -120,6 +116,7 @@ export const computePlayerOverview = (
   );
 
   return {
+    pro: mergeMatchStats(all),
     matches: entries.length,
     wins,
     winRate: entries.length ? (wins / entries.length) * 100 : 0,

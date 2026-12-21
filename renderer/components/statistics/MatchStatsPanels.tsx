@@ -12,8 +12,8 @@ import {
   Title,
 } from "@mantine/core";
 import type { DartThrow, Match } from "@/types/match";
-import { analyzeRounds } from "@/lib/playing/stats/analyzeRounds";
-import { computePlayerMatchStats } from "@/lib/playing/stats/playerMatchStats";
+import { analyzeMatch } from "@/lib/playing/stats/analyzeMatch";
+import ProStatsPanel from "./ProStatsPanel";
 import BarCompare from "./BarCompare";
 import LineChartSvg from "./LineChartSvg";
 import { cssColor } from "./chartColor";
@@ -30,23 +30,7 @@ export const MatchStatsPanels = ({ matchData }: { matchData: Match }) => {
   const { t } = useTranslation();
   const [leg, setLeg] = useState("0");
 
-  const analyzed = useMemo(
-    () =>
-      matchData.players.map((p) => ({
-        player: p,
-        rounds: analyzeRounds(
-          p.rounds,
-          matchData.initialScore,
-          matchData.matchCheckout,
-        ),
-        stats: computePlayerMatchStats(
-          p.rounds,
-          matchData.initialScore,
-          matchData.matchCheckout,
-        ),
-      })),
-    [matchData],
-  );
+  const analyzed = useMemo(() => analyzeMatch(matchData).players, [matchData]);
 
   const legCount = Math.max(
     1,
@@ -60,7 +44,7 @@ export const MatchStatsPanels = ({ matchData }: { matchData: Match }) => {
       value: pick(a.stats),
     }));
 
-  const dec = (v: number) => v.toFixed(1);
+  const dec = (v: number) => v.toFixed(2);
   const int = (v: number) => String(Math.round(v));
   const hasDouble = analyzed.some((a) => a.stats.doubleQuote !== undefined);
 
@@ -155,6 +139,14 @@ export const MatchStatsPanels = ({ matchData }: { matchData: Match }) => {
           xLabel={t("results:throwList.round")}
         />
       </Paper>
+
+      <ProStatsPanel
+        players={analyzed.map((a) => ({
+          name: a.player.username,
+          color: cssColor(a.player.color),
+          stats: a.stats,
+        }))}
+      />
     </Stack>
   );
 };
@@ -162,14 +154,14 @@ export const MatchStatsPanels = ({ matchData }: { matchData: Match }) => {
 export const ThrowList = ({ matchData }: { matchData: Match }) => {
   const { t } = useTranslation();
   const miss = t("results:throwList.miss");
+  const analyzedPlayers = useMemo(
+    () => analyzeMatch(matchData).players,
+    [matchData],
+  );
   return (
     <Stack gap="lg" py="md">
-      {matchData.players.map((player) => {
-        const rounds = analyzeRounds(
-          player.rounds,
-          matchData.initialScore,
-          matchData.matchCheckout,
-        );
+      {matchData.players.map((player, playerIndex) => {
+        const rounds = analyzedPlayers[playerIndex].rounds;
         return (
           <Paper key={player.uuid} withBorder p="md">
             <Title order={4} mb="sm">

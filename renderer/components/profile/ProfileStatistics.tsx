@@ -15,6 +15,7 @@ import {
 import { BarChart, DonutChart, LineChart } from "@mantine/charts";
 import Stat from "@/components/content/Stat";
 import FadeIn from "@/components/motion/FadeIn";
+import ProStatsPanel from "@/components/statistics/ProStatsPanel";
 import type { Match } from "@/types/match";
 import type { Profile } from "@/types/profile";
 import { computePlayerOverview } from "@/lib/playing/stats/playerOverview";
@@ -67,7 +68,7 @@ const ProfileStatistics = ({ profile, matches }: ProfileStatisticsProps) => {
   }
 
   const { o, i } = data;
-  const dec = { decimalScale: 2 } as const;
+  const dec = { decimalScale: 2, fixedDecimalScale: true } as const;
   const color = profile.color.split(".")[0];
   const bots = o.botSummary;
 
@@ -185,6 +186,16 @@ const ProfileStatistics = ({ profile, matches }: ProfileStatisticsProps) => {
     <FadeIn>
       <Stack gap="lg">
         {tiles}
+
+        <ProStatsPanel
+          players={[
+            {
+              name: profile.username,
+              color: `var(--mantine-color-${color}-6)`,
+              stats: o.pro,
+            },
+          ]}
+        />
 
         <SimpleGrid cols={{ base: 1, lg: 2 }}>
           <Paper withBorder p="md">

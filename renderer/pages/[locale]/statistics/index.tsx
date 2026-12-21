@@ -19,6 +19,7 @@ import FadeIn from "@/components/motion/FadeIn";
 import Stagger from "@/components/motion/Stagger";
 import Stat from "@/components/content/Stat";
 import LineChartSvg from "@/components/statistics/LineChartSvg";
+import ProStatsPanel from "@/components/statistics/ProStatsPanel";
 import useDefaultProfile from "@/hooks/getDefaultProfile";
 import getAllMatchesFromDatabase from "@/lib/db/matches/getAllMatches";
 import {
@@ -79,7 +80,7 @@ const StatisticsPage = () => {
   }
 
   const o = overview;
-  const dec = { decimalScale: 1, fixedDecimalScale: true } as const;
+  const dec = { decimalScale: 2, fixedDecimalScale: true } as const;
   const tiles = (
     <SimpleGrid cols={{ base: 2, sm: 3, lg: 6 }}>
       <Stagger step={40}>
@@ -114,9 +115,8 @@ const StatisticsPage = () => {
             <div>
               <Stat
                 text={t("statistics:kpi.doubleQuote")}
-                value={o.doubleQuote}
+                value={Math.round(o.doubleQuote)}
                 suffix=" %"
-                {...dec}
               />
             </div>
           </Tooltip>
@@ -136,6 +136,18 @@ const StatisticsPage = () => {
           {tiles}
         </Paper>
 
+        <FadeIn delay={120}>
+          <ProStatsPanel
+            players={[
+              {
+                name: profile.username,
+                color: `var(--mantine-color-${profile.color.split(".")[0]}-6)`,
+                stats: o.pro,
+              },
+            ]}
+          />
+        </FadeIn>
+
         <FadeIn delay={150}>
           <Paper withBorder p="md">
             <Title order={4} mb="sm">
@@ -145,7 +157,7 @@ const StatisticsPage = () => {
               <LineChartSvg
                 area
                 xLabel={t("statistics:chart.match")}
-                formatY={(v) => v.toFixed(1)}
+                formatY={(v) => v.toFixed(2)}
                 series={[
                   {
                     name: profile.username,
