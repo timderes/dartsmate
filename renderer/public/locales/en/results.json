@@ -5,11 +5,34 @@
     "title": {
       "result": "Results",
       "charts": "Charts",
-      "playerStats": "Player Stats"
+      "playerStats": "Player Stats",
+      "throws": "Throws"
     }
   },
   "chartTitle": {
-    "gameProgression": "Game Progression"
+    "gameProgression": "Game Progression",
+    "comparison": "Comparison",
+    "remaining": "Remaining score per visit",
+    "leg": "Leg {{n}}"
   },
-  "errorNoMatchData": "No results could be loaded for this game."
+  "errorNoMatchData": "No results could be loaded for this game.",
+  "metrics": {
+    "average": "Average",
+    "firstNine": "First 9",
+    "highestScore": "Highscore",
+    "darts": "Darts",
+    "oneEighties": "180s",
+    "busts": "Busts",
+    "doubleQuote": "Double rate"
+  },
+  "throwList": {
+    "round": "Visit",
+    "darts": "Darts",
+    "total": "Total",
+    "left": "Left",
+    "bust": "Bust",
+    "checkout": "Checkout",
+    "empty": "No throws recorded.",
+    "miss": "Miss"
+  }
 }

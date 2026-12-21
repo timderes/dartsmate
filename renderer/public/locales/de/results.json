@@ -5,11 +5,34 @@
     "title": {
       "result": "Ergebnisse",
       "charts": "Diagramme",
-      "playerStats": "Spieler Statistiken"
+      "playerStats": "Spieler Statistiken",
+      "throws": "Würfe"
     }
   },
   "chartTitle": {
-    "gameProgression": "Spielverlauf"
+    "gameProgression": "Spielverlauf",
+    "comparison": "Vergleich",
+    "remaining": "Restscore pro Aufnahme",
+    "leg": "Leg {{n}}"
   },
-  "errorNoMatchData": "Es konnten keine Ergebnisse für dieses Spiel geladen werden."
+  "errorNoMatchData": "Es konnten keine Ergebnisse für dieses Spiel geladen werden.",
+  "metrics": {
+    "average": "Average",
+    "firstNine": "First 9",
+    "highestScore": "Highscore",
+    "darts": "Darts",
+    "oneEighties": "180er",
+    "busts": "Busts",
+    "doubleQuote": "Doppelquote"
+  },
+  "throwList": {
+    "round": "Aufnahme",
+    "darts": "Darts",
+    "total": "Summe",
+    "left": "Rest",
+    "bust": "Bust",
+    "checkout": "Checkout",
+    "empty": "Keine Würfe aufgezeichnet.",
+    "miss": "Fehl"
+  }
 }

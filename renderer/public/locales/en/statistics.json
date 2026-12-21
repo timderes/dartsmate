@@ -1,0 +1,48 @@
+{
+  "title": "Statistics",
+  "subtitle": "Your record across all finished matches.",
+  "empty": "No finished matches yet. Play a match and your statistics will show up here.",
+  "noProfile": "No profile loaded.",
+  "kpi": {
+    "matches": "Matches",
+    "wins": "Wins",
+    "winRate": "Win rate",
+    "average": "Average",
+    "bestAverage": "Best average",
+    "firstNine": "First 9",
+    "highestScore": "Highscore",
+    "oneEighties": "180s",
+    "checkouts": "Checkouts",
+    "highestCheckout": "Highest checkout",
+    "doubleQuote": "Double rate",
+    "darts": "Darts"
+  },
+  "hints": {
+    "doubleQuote": "Estimate: hits on a finishing double compared to all darts where a double finish was possible."
+  },
+  "chart": {
+    "averageTitle": "Average over time",
+    "match": "Match",
+    "needTwo": "The trend appears after two matches."
+  },
+  "bots": {
+    "title": "Against bots",
+    "summary": "{{wins}} wins in {{played}} matches against bots",
+    "none": "No match against a bot yet."
+  },
+  "opponents": {
+    "title": "Record against opponents",
+    "name": "Opponent",
+    "played": "Matches",
+    "record": "W / L",
+    "average": "Your average",
+    "bot": "Bot"
+  },
+  "recent": {
+    "title": "Recent matches",
+    "won": "Win",
+    "lost": "Loss",
+    "against": "vs. {{names}}",
+    "avg": "Avg {{value}}"
+  }
+}

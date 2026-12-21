@@ -11,6 +11,11 @@ import getMatchAverage from "@/lib/playing/stats/getMatchAverage";
 import { getLocaleDate } from "@/utils/misc/getLocalDate";
 import getCategorizedThrows from "@/lib/playing/stats/getCategorizedThrows";
 import { useSessionStorage } from "@mantine/hooks";
+import FadeIn from "@/components/motion/FadeIn";
+import {
+  MatchStatsPanels,
+  ThrowList,
+} from "@/components/statistics/MatchStatsPanels";
 import {
   Container,
   Group,
@@ -25,6 +30,7 @@ import {
   IconChartHistogram,
   IconCrown,
   IconListNumbers,
+  IconTargetArrow,
   IconUsers,
 } from "@tabler/icons-react";
 
@@ -123,6 +129,9 @@ const ViewMatchPage: NextPage = () => {
           <Tabs.Tab leftSection={<IconChartHistogram />} value="charts">
             {t("results:tabs.title.charts")}
           </Tabs.Tab>
+          <Tabs.Tab leftSection={<IconTargetArrow />} value="throws">
+            {t("results:tabs.title.throws")}
+          </Tabs.Tab>
           <Tabs.Tab leftSection={<IconUsers />} value="playerStats">
             {t("results:tabs.title.playerStats")}
           </Tabs.Tab>
@@ -146,27 +155,12 @@ const ViewMatchPage: NextPage = () => {
           </Table>
         </Tabs.Panel>
         <Tabs.Panel value="charts">
-          <Title>{t("results:chartTitle.gameProgression")}</Title>
-          {/* 
-          <LineChart
-            p="lg"
-            h={500}
-            data={data}
-            dataKey="round"
-            series={matchData.players.map((player) => ({
-              name: player.username,
-              color: player.color,
-            }))}
-            curveType="step"
-            withLegend
-            legendProps={{ verticalAlign: "bottom", height: 50 }}
-            xAxisLabel={t("stats.rounds")}
-            yAxisLabel={t("lobby:score")}
-            yAxisProps={{
-              domain: [0, matchData.initialScore], // Set Chart y axis min/max value
-            }}
-          />
-          */}
+          <FadeIn>
+            <MatchStatsPanels matchData={matchData} />
+          </FadeIn>
+        </Tabs.Panel>
+        <Tabs.Panel value="throws">
+          <ThrowList matchData={matchData} />
         </Tabs.Panel>
         <Tabs.Panel value="playerStats">
           <Tabs defaultValue={matchData.players[0].uuid} orientation="vertical">

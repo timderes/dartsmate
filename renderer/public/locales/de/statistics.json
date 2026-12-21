@@ -1,0 +1,48 @@
+{
+  "title": "Statistiken",
+  "subtitle": "Deine Bilanz über alle beendeten Spiele.",
+  "empty": "Noch keine beendeten Spiele. Spiel eine Partie, dann erscheinen hier deine Statistiken.",
+  "noProfile": "Kein Profil geladen.",
+  "kpi": {
+    "matches": "Spiele",
+    "wins": "Siege",
+    "winRate": "Siegquote",
+    "average": "Average",
+    "bestAverage": "Bester Average",
+    "firstNine": "First 9",
+    "highestScore": "Highscore",
+    "oneEighties": "180er",
+    "checkouts": "Checkouts",
+    "highestCheckout": "Höchster Checkout",
+    "doubleQuote": "Doppelquote",
+    "darts": "Darts"
+  },
+  "hints": {
+    "doubleQuote": "Näherung: Treffer auf ein Finish-Double im Verhältnis zu allen Darts, bei denen ein Double-Finish möglich war."
+  },
+  "chart": {
+    "averageTitle": "Average-Verlauf",
+    "match": "Spiel",
+    "needTwo": "Der Verlauf erscheint ab zwei Spielen."
+  },
+  "bots": {
+    "title": "Gegen Bots",
+    "summary": "{{wins}} Siege aus {{played}} Spielen gegen Bots",
+    "none": "Noch kein Spiel gegen einen Bot."
+  },
+  "opponents": {
+    "title": "Bilanz gegen Gegner",
+    "name": "Gegner",
+    "played": "Spiele",
+    "record": "S / N",
+    "average": "Dein Average",
+    "bot": "Bot"
+  },
+  "recent": {
+    "title": "Letzte Spiele",
+    "won": "Sieg",
+    "lost": "Niederlage",
+    "against": "gegen {{names}}",
+    "avg": "Ø {{value}}"
+  }
+}
