@@ -53,5 +53,12 @@
     "apply": "Apply",
     "miss": "Miss"
   },
-  "bot": "Bot"
+  "bot": "Bot",
+  "intro": {
+    "average": "Average",
+    "oneEighties": "180s",
+    "matches": "Matches",
+    "bot": "Bot",
+    "skip": "Click to skip"
+  }
 }

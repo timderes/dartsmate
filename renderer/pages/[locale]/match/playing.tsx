@@ -1,4 +1,5 @@
 import { TypedText } from "@/components/match/TypedText";
+import MatchIntro from "@/components/match/MatchIntro";
 import type { NextPage } from "next";
 import { makeStaticProperties } from "@/lib/getStatic";
 import {
@@ -93,6 +94,8 @@ const PlayingPage: NextPage = () => {
     key: "dartsmate-input-mode",
     defaultValue: "exact",
   });
+  // Versus splash only at the very start of a fresh match, not when resuming.
+  const [introDone, setIntroDone] = useState(false);
   const [totalDraft, setTotalDraft] = useState<number | string>("");
 
   const handleBoardTap = (
@@ -181,6 +184,12 @@ const PlayingPage: NextPage = () => {
 
   return (
     <OnlyControlsLayout>
+      {!introDone &&
+      players.length === 2 &&
+      matchRound.length === 0 &&
+      players.every((p) => p.rounds.length === 0) ? (
+        <MatchIntro players={players} onDone={() => setIntroDone(true)} />
+      ) : null}
       <Grid gap={0}>
         <Grid.Col span={{ md: 8, xl: 9 }}>
           <Grid gap={0}>

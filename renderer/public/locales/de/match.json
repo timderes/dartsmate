@@ -53,5 +53,12 @@
     "apply": "Übernehmen",
     "miss": "Daneben"
   },
-  "bot": "Bot"
+  "bot": "Bot",
+  "intro": {
+    "average": "Average",
+    "oneEighties": "180er",
+    "matches": "Spiele",
+    "bot": "Bot",
+    "skip": "Klicken zum Überspringen"
+  }
 }
