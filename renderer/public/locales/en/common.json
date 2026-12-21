@@ -25,6 +25,7 @@
   "set_other": "Sets",
   "routes": {
     "home": "Home",
+    "bots": "Vs. bots",
     "newMatch": "New Match",
     "multiplayer": "Multiplayer",
     "practice": "Practice",

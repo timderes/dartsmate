@@ -25,6 +25,10 @@
       "medium": "medium",
       "hard": "hard"
     },
-    "badge": "Bot"
+    "badge": "Bot",
+    "record": "Your record: {{WINS}} wins · {{LOSSES}} losses",
+    "firstMeeting": "You haven't played each other yet.",
+    "pick": "Pick a bot to play against.",
+    "all": "All"
   }
 }

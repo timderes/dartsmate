@@ -25,6 +25,10 @@
       "medium": "mittel",
       "hard": "schwer"
     },
-    "badge": "Bot"
+    "badge": "Bot",
+    "record": "Dein Stand: {{WINS}} Siege · {{LOSSES}} Niederlagen",
+    "firstMeeting": "Ihr habt noch nicht gegeneinander gespielt.",
+    "pick": "Wähle einen Bot, gegen den du spielen möchtest.",
+    "all": "Alle"
   }
 }

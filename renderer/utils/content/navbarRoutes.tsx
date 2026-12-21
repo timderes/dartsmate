@@ -3,6 +3,7 @@ import {
   // IconChartBar,
   IconHistory,
   IconHome,
+  IconRobot,
   IconWifi,
   IconSettings,
   IconTarget,
@@ -26,6 +27,11 @@ const navbarRoutes = [
     icon: <IconTarget />,
     label: "routes.newMatch",
     route: "/lobby",
+  },
+  {
+    icon: <IconRobot />,
+    label: "routes.bots",
+    route: "/bots",
   },
   /*
   {
