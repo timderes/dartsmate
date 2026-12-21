@@ -1,4 +1,5 @@
 import { useTranslation } from "next-i18next/pages";
+import FadeIn from "@/components/motion/FadeIn";
 import { makeStaticProperties } from "@/lib/getStatic";
 import DefaultLayout from "@/components/layouts/Default";
 import getAllMatchesFromDatabase from "@/lib/db/matches/getAllMatches";
@@ -76,8 +77,16 @@ const HistoryPage = () => {
     void router.push(`/${locale}/match/view`);
   };
 
-  const rows = matches?.map((match) => (
-    <Table.Tr key={match.uuid}>
+  const rows = matches?.map((match, index) => (
+    <Table.Tr
+      key={match.uuid}
+      className="dm-enter"
+      style={
+        {
+          "--dm-delay": `${Math.min(index * 30, 400)}ms`,
+        } as React.CSSProperties
+      }
+    >
       <Table.Td>{getLocaleDate(match.createdAt)}</Table.Td>
       <Table.Td>
         {t("match:displayName", {
@@ -136,11 +145,13 @@ const HistoryPage = () => {
             <Table.Tbody>{rows}</Table.Tbody>
           </Table>
         ) : (
-          <EmptyState
-            title={t("match:historyEmptyState.title")}
-            description={t("match:historyEmptyState.text")}
-            icon={<IconFileUnknown size={64} style={{ opacity: 0.6 }} />}
-          />
+          <FadeIn>
+            <EmptyState
+              title={t("match:historyEmptyState.title")}
+              description={t("match:historyEmptyState.text")}
+              icon={<IconFileUnknown size={64} style={{ opacity: 0.6 }} />}
+            />
+          </FadeIn>
         )}
       </Stack>
     </DefaultLayout>

@@ -1,0 +1,81 @@
+/* Shared motion helpers. All animation is disabled for reduced motion. */
+
+@keyframes dm-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dm-enter {
+  animation: dm-fade-up 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--dm-delay, 0ms);
+}
+
+/* Cards and clickable tiles lift slightly on hover and sink on press. */
+.dm-lift {
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease;
+}
+
+.dm-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--mantine-shadow-md);
+}
+
+.dm-lift:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Buttons and icon buttons get a subtle press feedback. */
+.mantine-Button-root,
+.mantine-ActionIcon-root {
+  transition:
+    transform 120ms ease,
+    background-color 150ms ease,
+    opacity 150ms ease;
+}
+
+.mantine-Button-root:active:not(:disabled),
+.mantine-ActionIcon-root:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.mantine-NavLink-root {
+  transition:
+    background-color 150ms ease,
+    padding-left 150ms ease;
+}
+
+.mantine-NavLink-root:hover {
+  padding-left: calc(var(--mantine-spacing-sm) + 3px);
+}
+
+.mantine-AppShell-navbar,
+.mantine-AppShell-main {
+  transition-property: transform, margin, padding, width;
+  transition-duration: 250ms;
+  transition-timing-function: ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dm-enter {
+    animation: none;
+  }
+
+  .dm-lift,
+  .dm-lift:hover,
+  .dm-lift:active,
+  .mantine-Button-root:active:not(:disabled),
+  .mantine-ActionIcon-root:active:not(:disabled),
+  .mantine-NavLink-root:hover {
+    transform: none;
+    transition: none;
+  }
+}

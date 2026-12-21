@@ -20,6 +20,7 @@ import "@mantine/charts/styles.css";
 import "../styles/globals.css";
 import "../styles/scrollbar.css";
 import "../styles/animatedIcon.css";
+import "../styles/motion.css";
 
 /*
  * @see https://mantine.dev/theming/mantine-provider/#theme

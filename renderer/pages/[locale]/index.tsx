@@ -1,3 +1,4 @@
+import Stagger from "@/components/motion/Stagger";
 import { makeStaticProperties } from "@/lib/getStatic";
 import DefaultLayout from "@/components/layouts/Default";
 import { Accordion, Container, SimpleGrid, Stack, Text } from "@mantine/core";
@@ -56,9 +57,11 @@ const IndexPage = () => {
               </Accordion.Control>
               <Accordion.Panel>
                 <SimpleGrid cols={2}>
-                  {MATCH_MODES.map((mode) => (
-                    <GameModeCard key={mode.id} gameMode={mode} />
-                  ))}
+                  <Stagger>
+                    {MATCH_MODES.map((mode) => (
+                      <GameModeCard key={mode.id} gameMode={mode} />
+                    ))}
+                  </Stagger>
                 </SimpleGrid>
               </Accordion.Panel>
             </Accordion.Item>
@@ -70,9 +73,11 @@ const IndexPage = () => {
               </Accordion.Control>
               <Accordion.Panel>
                 <SimpleGrid cols={2}>
-                  {TRAINING_MODES.map((mode) => (
-                    <GameModeCard key={mode.id} gameMode={mode} />
-                  ))}
+                  <Stagger>
+                    {TRAINING_MODES.map((mode) => (
+                      <GameModeCard key={mode.id} gameMode={mode} />
+                    ))}
+                  </Stagger>
                 </SimpleGrid>
               </Accordion.Panel>
             </Accordion.Item>

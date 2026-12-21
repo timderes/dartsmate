@@ -29,7 +29,7 @@ const GameModeCard = ({ gameMode, ...props }: GameModeCardProps) => {
   const router = useRouter();
 
   return (
-    <Card bg="transparent" component={Stack} {...props}>
+    <Card bg="transparent" component={Stack} className="dm-lift" {...props}>
       <Title fz="lg"> {t(gameMode.title)}</Title>
       <Text fz="sm" opacity={0.8}>
         {t(gameMode.text)}

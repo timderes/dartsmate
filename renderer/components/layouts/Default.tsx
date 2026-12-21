@@ -6,6 +6,8 @@ import {
   Container,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
+import { useRouter } from "next/router";
+import FadeIn from "@/components/motion/FadeIn";
 
 import AppHeader from "./shared/AppHeader";
 import AppNavbar from "./shared/AppNavbar";
@@ -43,6 +45,7 @@ const DefaultLayout = ({
 }: DefaultLayoutProps) => {
   const [isNavbarOpened, { toggle: toggleNavbar }] =
     useDisclosure(withNavbarOpen);
+  const { asPath } = useRouter();
 
   return (
     <NavbarProvider toggleNavbar={toggleNavbar}>
@@ -65,7 +68,7 @@ const DefaultLayout = ({
             }}
             fluid={fluid}
           >
-            {children}
+            <FadeIn key={asPath}>{children}</FadeIn>
           </Container>
         </AppShell.Main>
       </AppShell>
