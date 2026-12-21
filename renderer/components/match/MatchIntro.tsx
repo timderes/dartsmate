@@ -3,19 +3,17 @@ import { Text } from "@mantine/core";
 import { useTranslation } from "next-i18next/pages";
 import ProfileAvatar from "@/components/content/ProfileAvatar";
 import { getBot } from "@/lib/bots/bots";
+import getAllMatchesFromDatabase from "@/lib/db/matches/getAllMatches";
+import { computeDuelStats, type DuelStats } from "@/lib/playing/headToHead";
 import getFormattedName from "@/utils/misc/getFormattedName";
 import type { Player } from "@/types/match";
 import classes from "./MatchIntro.module.css";
 
 type Row = { label: string; a: number | undefined; b: number | undefined };
 
-const statsOf = (p: Player) => {
+const overallAverage = (p: Player): number | undefined => {
   const bot = getBot(p.uuid);
-  return {
-    average: bot ? bot.rating : p.statistics.average,
-    oneEighties: bot ? undefined : p.statistics.thrownOneHundredAndEighty,
-    matches: bot ? undefined : p.statistics.playedMatches,
-  };
+  return bot ? bot.rating : p.statistics.average;
 };
 
 const show = (n: number | undefined): string =>
@@ -31,6 +29,18 @@ const MatchIntro = ({
   const { t } = useTranslation(["match"]);
   const [leaving, setLeaving] = useState(false);
   const [filled, setFilled] = useState(false);
+  const [duel, setDuel] = useState<DuelStats | null>(null);
+
+  useEffect(() => {
+    if (players.length !== 2) return;
+    getAllMatchesFromDatabase()
+      .then((ms) =>
+        setDuel(computeDuelStats(ms, players[0].uuid, players[1].uuid)),
+      )
+      .catch(() =>
+        setDuel(computeDuelStats([], players[0].uuid, players[1].uuid)),
+      );
+  }, []);
 
   const close = useCallback(() => {
     setLeaving(true);
@@ -48,17 +58,24 @@ const MatchIntro = ({
 
   if (players.length !== 2) return null;
   const [pa, pb] = players;
-  const sa = statsOf(pa);
-  const sb = statsOf(pb);
-  const rows: Row[] = [
-    { label: t("match:intro.average"), a: sa.average, b: sb.average },
-    {
-      label: t("match:intro.oneEighties"),
-      a: sa.oneEighties,
-      b: sb.oneEighties,
-    },
-    { label: t("match:intro.matches"), a: sa.matches, b: sb.matches },
-  ];
+  const first = duel !== null && duel.played === 0;
+  const rows: Row[] = [];
+  if (duel && duel.played > 0) {
+    rows.push(
+      { label: t("match:intro.wins"), a: duel.winsA, b: duel.winsB },
+      {
+        label: t("match:intro.duelAverage"),
+        a: duel.averageA,
+        b: duel.averageB,
+      },
+    );
+  } else {
+    rows.push({
+      label: t("match:intro.average"),
+      a: overallAverage(pa),
+      b: overallAverage(pb),
+    });
+  }
 
   return (
     <div
@@ -134,6 +151,37 @@ const MatchIntro = ({
             </div>
           );
         })}
+        {duel ? (
+          <div className={classes.form}>
+            {first ? (
+              <Text size="sm" c="dimmed">
+                {t("match:intro.firstDuel")}
+              </Text>
+            ) : (
+              <>
+                <Text size="sm" c="dimmed">
+                  {t("match:intro.played", { COUNT: duel.played })}
+                </Text>
+                <div className={classes.dots}>
+                  {duel.recent.map((r, i) => (
+                    <span
+                      key={i}
+                      className={classes.dot}
+                      style={{
+                        background:
+                          r === "a"
+                            ? "var(--mantine-color-red-6)"
+                            : r === "b"
+                              ? "var(--mantine-color-blue-5)"
+                              : "var(--mantine-color-dark-3)",
+                      }}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        ) : null}
         <div className={classes.hint}>{t("match:intro.skip")}</div>
       </div>
     </div>

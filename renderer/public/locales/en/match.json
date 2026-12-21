@@ -56,9 +56,11 @@
   "bot": "Bot",
   "intro": {
     "average": "Average",
-    "oneEighties": "180s",
-    "matches": "Matches",
     "bot": "Bot",
-    "skip": "Click to skip"
+    "skip": "Click to skip",
+    "wins": "Head-to-head wins",
+    "duelAverage": "Ø in your duels",
+    "firstDuel": "First duel – never played each other before",
+    "played": "{{COUNT}} duels · latest results"
   }
 }

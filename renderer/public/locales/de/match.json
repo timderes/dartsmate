@@ -56,9 +56,11 @@
   "bot": "Bot",
   "intro": {
     "average": "Average",
-    "oneEighties": "180er",
-    "matches": "Spiele",
     "bot": "Bot",
-    "skip": "Klicken zum Überspringen"
+    "skip": "Klicken zum Überspringen",
+    "wins": "Siege gegeneinander",
+    "duelAverage": "Ø in euren Duellen",
+    "firstDuel": "Erstes Duell – bisher nie gegeneinander gespielt",
+    "played": "{{COUNT}} Duelle · letzte Ergebnisse"
   }
 }
