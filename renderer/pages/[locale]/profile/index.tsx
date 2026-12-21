@@ -9,7 +9,6 @@ import {
   EmptyState,
   Group,
   Paper,
-  SimpleGrid,
   Skeleton,
   Stack,
   Text,
@@ -20,20 +19,15 @@ import { IconEdit, IconUserPlus } from "@tabler/icons-react";
 import { useRouter } from "next/router";
 import { useMemo } from "react";
 import { useSessionStorage } from "@mantine/hooks";
-import Stat from "@/components/content/Stat";
+import ProfileStatistics from "@/components/profile/ProfileStatistics";
 import getFormattedName from "@/utils/misc/getFormattedName";
 import ProfileAvatar from "@/components/content/ProfileAvatar";
 import RecentMatches from "@/components/content/history/RecentMatches";
 import FadeIn from "@/components/motion/FadeIn";
-import Stagger from "@/components/motion/Stagger";
 import useDefaultProfile from "@/hooks/getDefaultProfile";
 import useAllMatches from "@/hooks/useAllMatches";
 import { useProfile } from "@/contexts/ProfileContext";
-import {
-  isParticipant,
-  sortNewestFirst,
-  summarizeMatches,
-} from "@/lib/history/matchHistory";
+import { isParticipant, sortNewestFirst } from "@/lib/history/matchHistory";
 import type { Match } from "@/types/match";
 
 const RECENT_MATCH_COUNT = 5;
@@ -59,10 +53,6 @@ const ProfileIndexPage: NextPage = () => {
         (matches ?? []).filter((m) => isParticipant(m, defaultProfile?.uuid)),
       ),
     [matches, defaultProfile?.uuid],
-  );
-  const summary = useMemo(
-    () => summarizeMatches(ownMatches, defaultProfile?.uuid),
-    [ownMatches, defaultProfile?.uuid],
   );
 
   if (!defaultProfile) {
@@ -98,8 +88,6 @@ const ProfileIndexPage: NextPage = () => {
       </DefaultLayout>
     );
   }
-
-  const stats = defaultProfile.statistics;
 
   return (
     <DefaultLayout withNavbarOpen>
@@ -144,50 +132,11 @@ const ProfileIndexPage: NextPage = () => {
             </Text>
           </Paper>
           <Divider />
-          <SimpleGrid cols={{ base: 2, sm: 3, lg: 5 }}>
-            <Stagger>
-              <Paper withBorder p="md">
-                <Stat text={t("stats.darts")} value={stats.thrownDarts} />
-              </Paper>
-              <Paper withBorder p="md">
-                <Stat
-                  text={t("stats.180s")}
-                  value={stats.thrownOneHundredAndEighty}
-                />
-              </Paper>
-              <Paper withBorder p="md">
-                <Stat text={t("stats.matches")} value={stats.playedMatches} />
-              </Paper>
-              <Paper withBorder p="md">
-                <Stat
-                  text={t("stats.trainings")}
-                  value={stats.playedTrainings}
-                />
-              </Paper>
-              <Paper withBorder p="md">
-                <Stat
-                  text={t("stats.avg")}
-                  decimalScale={2}
-                  value={stats.average}
-                />
-              </Paper>
-            </Stagger>
-          </SimpleGrid>
-          <SimpleGrid cols={{ base: 3 }}>
-            <Paper withBorder p="md">
-              <Stat text={t("profile:wins")} value={summary.wins} />
-            </Paper>
-            <Paper withBorder p="md">
-              <Stat text={t("profile:losses")} value={summary.losses} />
-            </Paper>
-            <Paper withBorder p="md">
-              <Stat
-                text={t("profile:winRate")}
-                value={summary.winRate}
-                suffix=" %"
-              />
-            </Paper>
-          </SimpleGrid>
+          <ProfileStatistics
+            key={defaultProfile.uuid}
+            profile={defaultProfile}
+            matches={matches}
+          />
           <Divider />
           <Group justify="space-between">
             <Title order={3}>{t("profile:recentMatches")}</Title>

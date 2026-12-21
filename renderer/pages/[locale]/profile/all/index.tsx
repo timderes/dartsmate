@@ -20,7 +20,8 @@ import ProfileAvatar from "@/components/content/ProfileAvatar";
 import { useEffect, useState } from "react";
 import type { Profile } from "@/types/profile";
 import getFormattedName from "@/utils/misc/getFormattedName";
-import Stat from "@/components/content/Stat";
+import ProfileStatistics from "@/components/profile/ProfileStatistics";
+import useAllMatches from "@/hooks/useAllMatches";
 import { APP_NAME, APP_SHELL, DATE_OPTIONS } from "@/utils/constants";
 import ProfileSettingsMenu from "@/components/content/profile/ProfileSettingsMenu";
 import { IconSearch, IconUserPlus, IconX } from "@tabler/icons-react";
@@ -41,6 +42,7 @@ const ProfileAllPage = () => {
   const [filteredProfiles, setFilteredProfiles] = useState<
     Profile[] | undefined
   >(undefined);
+  const [matches] = useAllMatches();
   const defaultProfile = useDefaultProfile();
   const [activeProfile, setActiveProfile] = useState<Profile | undefined>(
     undefined,
@@ -179,25 +181,11 @@ const ProfileAllPage = () => {
                     })}
                   </Text>
                   <Divider />
-                  <Group grow>
-                    <Stat
-                      text={t("stats.matches")}
-                      value={activeProfile.statistics.playedMatches}
-                    />
-                    <Stat
-                      text={t("stats.avg")}
-                      value={activeProfile.statistics.average}
-                      decimalScale={2}
-                    />
-                    <Stat
-                      text={t("stats.dartsThrown")}
-                      value={activeProfile.statistics.thrownDarts}
-                    />
-                    <Stat
-                      text={t("stats.180s")}
-                      value={activeProfile.statistics.thrownOneHundredAndEighty}
-                    />
-                  </Group>
+                  <ProfileStatistics
+                    key={activeProfile.uuid}
+                    profile={activeProfile}
+                    matches={matches}
+                  />
                 </Card>
               </>
             ) : undefined}
@@ -210,6 +198,10 @@ const ProfileAllPage = () => {
 
 export default ProfileAllPage;
 
-export const getStaticProps = makeStaticProperties(["common", "profile"]);
+export const getStaticProps = makeStaticProperties([
+  "common",
+  "profile",
+  "match",
+]);
 
 export { getStaticPaths } from "@/lib/getStatic";

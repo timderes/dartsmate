@@ -111,5 +111,37 @@
   "noProfileText": "Create a profile to see your stats.",
   "createProfile": "Create profile",
   "showAllMatches": "Show all matches",
-  "vs": "vs."
+  "vs": "vs.",
+  "insights": {
+    "empty": "No finished matches yet. Play a game and your profile fills up.",
+    "bestAverage": "Best average",
+    "count140": "140+ rounds",
+    "count100": "100+ rounds",
+    "checkouts": "Checkouts",
+    "highestCheckout": "Highest checkout",
+    "doubleQuote": "Double rate",
+    "busts": "Busts",
+    "bustRate": "Bust rate",
+    "averageTrend": "Average trend",
+    "needTwo": "The trend appears after two matches.",
+    "winLoss": "Wins and losses",
+    "scoreDistribution": "Round score distribution",
+    "rounds": "Rounds",
+    "throwDistribution": "Dart distribution",
+    "hitRate": "Hit rate: {{value}} %",
+    "opponents": "Record against opponents",
+    "botsTitle": "Against bots",
+    "botsSummary": "{{wins}} wins in {{played}} matches against bots",
+    "humanSummary": "Against humans: {{wins}} wins in {{played}} matches",
+    "noBots": "No match against a bot yet.",
+    "modes": "Game modes",
+    "throwKinds": {
+      "single": "Single",
+      "double": "Double",
+      "triple": "Triple",
+      "outerBull": "25",
+      "bull": "Bull",
+      "miss": "Miss"
+    }
+  }
 }

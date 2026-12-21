@@ -111,5 +111,37 @@
   "noProfileText": "Lege ein Profil an, um deine Kennzahlen zu sehen.",
   "createProfile": "Profil anlegen",
   "showAllMatches": "Alle Spiele anzeigen",
-  "vs": "gegen"
+  "vs": "gegen",
+  "insights": {
+    "empty": "Noch keine beendeten Spiele. Spiel eine Partie, dann füllt sich dein Profil.",
+    "bestAverage": "Bester Average",
+    "count140": "140+ Aufnahmen",
+    "count100": "100+ Aufnahmen",
+    "checkouts": "Checkouts",
+    "highestCheckout": "Höchster Checkout",
+    "doubleQuote": "Doppelquote",
+    "busts": "Überworfen",
+    "bustRate": "Überwurfquote",
+    "averageTrend": "Average-Verlauf",
+    "needTwo": "Der Verlauf erscheint ab zwei Spielen.",
+    "winLoss": "Siege und Niederlagen",
+    "scoreDistribution": "Verteilung der Aufnahmen",
+    "rounds": "Aufnahmen",
+    "throwDistribution": "Verteilung der Darts",
+    "hitRate": "Trefferquote: {{value}} %",
+    "opponents": "Bilanz gegen Gegner",
+    "botsTitle": "Gegen Bots",
+    "botsSummary": "{{wins}} Siege aus {{played}} Spielen gegen Bots",
+    "humanSummary": "Gegen Menschen: {{wins}} Siege aus {{played}} Spielen",
+    "noBots": "Noch kein Spiel gegen einen Bot.",
+    "modes": "Spielmodi",
+    "throwKinds": {
+      "single": "Single",
+      "double": "Double",
+      "triple": "Triple",
+      "outerBull": "25",
+      "bull": "Bull",
+      "miss": "Daneben"
+    }
+  }
 }
