@@ -9,6 +9,7 @@ import {
   Title,
 } from "@mantine/core";
 import { useTranslation } from "next-i18next/pages";
+import FadeIn from "@/components/motion/FadeIn";
 import LobbyPlayerEntry from "./LobbyPlayerEntry";
 import { IconUserQuestion } from "@tabler/icons-react";
 import { useDisclosure } from "@mantine/hooks";
@@ -42,9 +43,9 @@ const LobbyPlayerList = (): React.JSX.Element => {
                 return;
 
               return (
-                <div key={guestPlayer.uuid}>
+                <FadeIn key={guestPlayer.uuid}>
                   <LobbyPlayerEntry profile={guestPlayer} />
-                </div>
+                </FadeIn>
               );
             })}
           </Stack>
@@ -59,9 +60,9 @@ const LobbyPlayerList = (): React.JSX.Element => {
           </Button>
         </Group>
         {lobbyState.players.map((player) => (
-          <div key={player.uuid}>
+          <FadeIn key={player.uuid}>
             <LobbyPlayerEntry profile={player} />
-          </div>
+          </FadeIn>
         ))}
         {lobbyState.players.length === 0 ? (
           <EmptyState

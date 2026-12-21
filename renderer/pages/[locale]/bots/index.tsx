@@ -3,6 +3,7 @@ import { Avatar, Grid, Group, Paper, Stack, Text, Title } from "@mantine/core";
 import { useTranslation } from "next-i18next/pages";
 import { makeStaticProperties } from "@/lib/getStatic";
 import DefaultLayout from "@/components/layouts/Default";
+import FadeIn from "@/components/motion/FadeIn";
 import BotGrid from "@/components/lobby/BotGrid";
 import LobbySettings from "@/components/lobby/LobbySettings";
 import useLobby from "@/hooks/useLobby";
@@ -57,30 +58,32 @@ const BotsContent = (): React.JSX.Element => {
       </Grid.Col>
       <Grid.Col span={{ base: 5, xl: 4 }}>
         {bot ? (
-          <Stack gap="md">
-            <Paper withBorder p="md" radius="md">
-              <Group wrap="nowrap">
-                <Avatar src={bot.portrait} size={64} />
-                <div>
-                  <Text fw={500}>{bot.name}</Text>
-                  <Text size="xs" c="dimmed">
-                    {countryName(bot.country)} · Ø {bot.rating} ·{" "}
-                    {t(`lobby:bots.difficulty.${difficultyOf(bot.rating)}`)}
-                  </Text>
-                </div>
-              </Group>
-              <Text size="sm" mt="sm">
-                {bot.tagline}
-              </Text>
-              <Text size="xs" c="dimmed" mt="xs">
-                {history && history.played > 0
-                  ? t("lobby:bots.record", {
-                      WINS: history.playerWins,
-                      LOSSES: history.botWins,
-                    })
-                  : t("lobby:bots.firstMeeting")}
-              </Text>
-            </Paper>
+          <Stack gap="md" key={bot.id}>
+            <FadeIn>
+              <Paper withBorder p="md" radius="md">
+                <Group wrap="nowrap">
+                  <Avatar src={bot.portrait} size={64} />
+                  <div>
+                    <Text fw={500}>{bot.name}</Text>
+                    <Text size="xs" c="dimmed">
+                      {countryName(bot.country)} · Ø {bot.rating} ·{" "}
+                      {t(`lobby:bots.difficulty.${difficultyOf(bot.rating)}`)}
+                    </Text>
+                  </div>
+                </Group>
+                <Text size="sm" mt="sm">
+                  {bot.tagline}
+                </Text>
+                <Text size="xs" c="dimmed" mt="xs">
+                  {history && history.played > 0
+                    ? t("lobby:bots.record", {
+                        WINS: history.playerWins,
+                        LOSSES: history.botWins,
+                      })
+                    : t("lobby:bots.firstMeeting")}
+                </Text>
+              </Paper>
+            </FadeIn>
             <LobbySettings />
           </Stack>
         ) : (

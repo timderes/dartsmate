@@ -1,4 +1,5 @@
 import { useMantineTheme } from "@mantine/core";
+import FadeIn from "@/components/motion/FadeIn";
 import { makeStaticProperties } from "@/lib/getStatic";
 import AnimatedLoaderIcon from "@/components/content/AnimatedLoaderIcon";
 import { UpdaterProvider } from "@/contexts/UpdaterContext";
@@ -31,15 +32,17 @@ const SplashUpdatePage = () => {
       updateInfo={updateInfo}
     >
       <UpdaterLayout>
-        <AnimatedLoaderIcon
-          color={theme.colors.red[7]}
-          style={{ margin: "auto" }}
-          width={iconSize}
-          height={iconSize}
-        />
-        <UpdaterStatusText />
-        <UpdaterProgressBar />
-        <UpdaterActionButtons />
+        <FadeIn>
+          <AnimatedLoaderIcon
+            color={theme.colors.red[7]}
+            style={{ margin: "auto" }}
+            width={iconSize}
+            height={iconSize}
+          />
+          <UpdaterStatusText />
+          <UpdaterProgressBar />
+          <UpdaterActionButtons />
+        </FadeIn>
       </UpdaterLayout>
     </UpdaterProvider>
   );
