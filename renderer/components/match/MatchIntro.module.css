@@ -5,7 +5,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(10, 10, 12, 0.92);
+  background: rgba(10, 10, 12, 0.98);
   cursor: pointer;
   animation: fadeIn 0.3s ease-out;
 }
