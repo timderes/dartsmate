@@ -163,7 +163,7 @@ describe("leg starter alternation", () => {
   });
 
   it("old matches without legStarters still progress", () => {
-    let s = { ...start(2, 5, 1), legStarters: undefined };
+    let s: GameState = { ...start(2, 5, 1), legStarters: undefined };
     s = currentPlayerWinsLeg(s);
     expect(s.legStarters).toEqual([0, 1]);
     const loaded = gameReducer(s, {
