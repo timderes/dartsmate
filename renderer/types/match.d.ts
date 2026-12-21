@@ -23,6 +23,8 @@ export type Match = {
   legs: number;
   sets: number;
   startWithBullOff?: boolean; // Added in 0.8.0
+  /** Player index who threw first in each leg, in play order across sets. Missing on older matches. */
+  legStarters?: number[];
 };
 
 export type MatchRound = {

@@ -76,6 +76,7 @@ export const gameReducer = (
         currentLegIndex: 0,
         currentSetIndex: 0,
         currentLegStartingPlayerIndex: 0,
+        legStarters: matchData.legStarters ?? [0],
         isHydrated: true,
         matchRound: [],
         multiplier: { double: false, triple: false },
@@ -298,11 +299,20 @@ export const gameReducer = (
         }));
       }
 
-      const nextPlayerIndex =
-        (state.currentPlayerIndex + 1) % state.players.length;
+      // Throw-in alternates per leg (also across sets): the next leg is started
+      // by the player after the previous leg's starter, not after the winner.
       const nextLegStarterIndex = shouldResetScores
-        ? nextPlayerIndex
+        ? (state.currentLegStartingPlayerIndex + 1) % state.players.length
         : state.currentLegStartingPlayerIndex;
+      const nextPlayerIndex = shouldResetScores
+        ? nextLegStarterIndex
+        : (state.currentPlayerIndex + 1) % state.players.length;
+      const nextLegStarters = shouldResetScores
+        ? [
+            ...(state.legStarters ?? [state.currentLegStartingPlayerIndex]),
+            nextLegStarterIndex,
+          ]
+        : state.legStarters;
 
       const newState: GameState = {
         ...state,
@@ -312,6 +322,7 @@ export const gameReducer = (
         currentSetIndex: newCurrentSetIndex,
         currentPlayerIndex: nextPlayerIndex,
         currentLegStartingPlayerIndex: nextLegStarterIndex,
+        legStarters: nextLegStarters,
         matchRound: [],
         multiplier: { double: false, triple: false },
       } as GameState;
@@ -387,11 +398,13 @@ export const useDartGame = () => {
         uuid: state.uuid,
         legs: state.legs,
         sets: state.sets,
+        ...(state.legStarters ? { legStarters: state.legStarters } : {}),
       };
       setPersistedMatchData(currentMatchData);
     }
   }, [
     state.players,
+    state.legStarters,
     state.matchStatus,
     state.currentPlayerIndex,
     state.isHydrated,
