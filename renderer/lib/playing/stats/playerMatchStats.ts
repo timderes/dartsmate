@@ -26,6 +26,10 @@ export type StartStat = { played: number; won: number; quote: number };
 /** Additive raw counters; summing them over matches gives exact aggregate stats. */
 export type StatsTally = {
   rounds: number;
+  /** Rounds with exact darts (not entered as a total). */
+  exactRounds: number;
+  /** Won legs made only of exact rounds (their dart counts are reliable). */
+  legsWonExact: number;
   darts: number;
   points: number;
   firstNinePoints: number;
@@ -65,6 +69,12 @@ export type StatsTally = {
 
 export type PlayerMatchStats = {
   rounds: number;
+  /** Rounds with exact darts; dart-level values are based on these only. */
+  exactRounds: number;
+  /** exactRounds / rounds in percent, undefined without rounds. */
+  exactShare: number | undefined;
+  /** Won legs with reliable dart counts (no round totals inside). */
+  legsWonExact: number;
   darts: number;
   /** Points per three darts; busts count as 0. */
   average: number;
@@ -142,6 +152,8 @@ const emptyHeat = (): BoardHeat => ({
 
 export const emptyTally = (): StatsTally => ({
   rounds: 0,
+  exactRounds: 0,
+  legsWonExact: 0,
   darts: 0,
   points: 0,
   firstNinePoints: 0,
@@ -189,6 +201,8 @@ export const mergeTallies = (list: StatsTally[]): StatsTally => {
   const t = emptyTally();
   for (const x of list) {
     t.rounds += x.rounds;
+    t.exactRounds += x.exactRounds;
+    t.legsWonExact += x.legsWonExact;
     t.darts += x.darts;
     t.points += x.points;
     t.firstNinePoints += x.firstNinePoints;
@@ -272,6 +286,9 @@ export const finalizeStats = (t: StatsTally): PlayerMatchStats => {
 
   return {
     rounds: t.rounds,
+    exactRounds: t.exactRounds,
+    exactShare: pct(t.exactRounds, t.rounds),
+    legsWonExact: t.legsWonExact,
     darts: t.darts,
     average: per3(t.points, t.darts),
     firstNineAverage: per3(t.firstNinePoints, t.firstNineDarts),
@@ -291,7 +308,8 @@ export const finalizeStats = (t: StatsTally): PlayerMatchStats => {
     doubleFields,
     favouriteDouble: favourite?.field,
     legsWon: t.legsWon,
-    avgDartsPerLeg: t.legsWon > 0 ? t.wonLegDarts / t.legsWon : undefined,
+    avgDartsPerLeg:
+      t.legsWonExact > 0 ? t.wonLegDarts / t.legsWonExact : undefined,
     bestLegDarts: t.bestLegDarts,
     worstLegDarts: t.worstLegDarts,
     legsIn9: t.legsIn9,
@@ -357,6 +375,7 @@ export const computePlayerMatchStats = (
   t.rounds = a.length;
 
   for (const r of a) {
+    if (!r.synthetic) t.exactRounds++;
     t.darts += r.darts;
     t.points += r.scored;
     t.highestScore = Math.max(t.highestScore, r.scored);
@@ -404,13 +423,17 @@ export const computePlayerMatchStats = (
 
   // Won legs: darts needed
   const dartsPerLeg = new Map<number, number>();
+  const inexactLegs = new Set<number>();
   for (const r of a) {
     dartsPerLeg.set(r.legIndex, (dartsPerLeg.get(r.legIndex) ?? 0) + r.darts);
+    if (r.synthetic) inexactLegs.add(r.legIndex);
   }
   for (const r of a) {
     if (!r.checkout) continue;
     const d = dartsPerLeg.get(r.legIndex) ?? 0;
     t.legsWon++;
+    if (inexactLegs.has(r.legIndex)) continue; // dart count unknown
+    t.legsWonExact++;
     t.wonLegDarts += d;
     t.bestLegDarts = minDef(t.bestLegDarts, d);
     t.worstLegDarts = maxDef(t.worstLegDarts, d);

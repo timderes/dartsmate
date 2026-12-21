@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { DartThrow, Match, MatchRound, Player } from "@/types/match";
 import { analyzeMatch } from "@/lib/playing/stats/analyzeMatch";
-import { analyzeRounds } from "@/lib/playing/stats/analyzeRounds";
+import {
+  analyzeRounds,
+  isRoundTotalRound,
+} from "@/lib/playing/stats/analyzeRounds";
 import {
   computePlayerMatchStats,
   mergeMatchStats,
@@ -419,5 +422,90 @@ describe("merge and overview", () => {
     expect(o.pro.ownStart?.played).toBe(1);
     expect(o.pro.breakOfThrow?.quote).toBe(100);
     expect(computePlayerOverview([], "me").pro.ownStart).toBeUndefined();
+  });
+});
+
+describe("exact vs. round-total input", () => {
+  const stats = (rounds: MatchRound[], initial = 40) =>
+    computePlayerMatchStats(rounds, initial, "Double");
+  const flagged = (total: number): MatchRound => {
+    const r = sum(total);
+    return {
+      ...r,
+      isRoundTotal: true,
+      throwDetails: [{ ...r.throwDetails[0], isRoundTotal: true }],
+    };
+  };
+
+  it("exact only: 100 % exact, dart values present", () => {
+    const s = stats([pad([S(20)]), round([D(10)])]);
+    expect(s.exactRounds).toBe(2);
+    expect(s.exactShare).toBe(100);
+    expect(s.legsWonExact).toBe(1);
+    expect(s.knownDarts).toBeGreaterThan(0);
+    expect(s.bestLegDarts).toBeDefined();
+  });
+
+  it("sums only: 0 % exact, no dart-level values, sum values kept", () => {
+    const s = stats([sum(20), sum(20)]);
+    expect(s.exactRounds).toBe(0);
+    expect(s.exactShare).toBe(0);
+    expect(s.knownDarts).toBe(0);
+    expect(s.doubleAttempts).toBe(0);
+    expect(s.doubleQuote).toBeUndefined();
+    expect(s.favouriteDouble).toBeUndefined();
+    expect(s.doubleShare).toBeUndefined();
+    expect(s.average).toBeGreaterThan(0);
+    expect(s.highestScore).toBe(20);
+  });
+
+  it("sum checkout counts as checkout but not as leg dart data", () => {
+    const s = stats([sum(20), sum(20)]);
+    expect(s.checkouts).toBe(1);
+    expect(s.legsWon).toBe(1);
+    expect(s.legsWonExact).toBe(0);
+    expect(s.avgDartsPerLeg).toBeUndefined();
+    expect(s.bestLegDarts).toBeUndefined();
+    expect(s.legsIn9 + s.legsIn12 + s.legsIn15).toBe(0);
+    expect(s.doubleFields).toEqual([]);
+  });
+
+  it("mixed: share is exact/rounds, dart values only from exact rounds", () => {
+    const s = stats([sum(20), pad([S(20)]), round([D(10)])]);
+    expect(s.rounds).toBe(3);
+    expect(s.exactRounds).toBe(2);
+    expect(s.exactShare).toBeCloseTo(66.67, 1);
+    // leg contains a sum round -> dart count unknown
+    expect(s.legsWon).toBe(1);
+    expect(s.legsWonExact).toBe(0);
+    expect(s.bestLegDarts).toBeUndefined();
+    expect(s.knownDarts).toBeGreaterThan(0);
+    expect(s.knownDarts).toBeLessThanOrEqual(6);
+  });
+
+  it("old data without the field is detected by shape", () => {
+    const old = sum(20);
+    expect(old.isRoundTotal).toBeUndefined();
+    expect(isRoundTotalRound(old)).toBe(true);
+    expect(isRoundTotalRound(flagged(20))).toBe(true);
+    expect(isRoundTotalRound(pad([S(20)]))).toBe(false);
+    expect(isRoundTotalRound(round([D(10)]))).toBe(false);
+    expect(stats([old]).exactRounds).toBe(0);
+  });
+
+  it("an explicit flag also works for a zero-zone dart with score", () => {
+    expect(stats([flagged(20), flagged(20)]).exactRounds).toBe(0);
+  });
+
+  it("merging keeps the exact share across matches", () => {
+    const a = stats([sum(20), sum(20)]);
+    const b = stats([pad([S(20)]), round([D(10)])]);
+    const m = mergeMatchStats([a, b]);
+    expect(m.rounds).toBe(4);
+    expect(m.exactRounds).toBe(2);
+    expect(m.exactShare).toBe(50);
+    expect(m.legsWon).toBe(2);
+    expect(m.legsWonExact).toBe(1);
+    expect(m.avgDartsPerLeg).toBe(b.avgDartsPerLeg);
   });
 });

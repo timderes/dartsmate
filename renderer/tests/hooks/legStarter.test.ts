@@ -184,3 +184,12 @@ describe("leg starter alternation", () => {
     expect(loaded.legStarters).toEqual([0]);
   });
 });
+
+describe("round total marker", () => {
+  it("marks quick-input rounds as round totals", () => {
+    const s = miss(start(2, 5, 1));
+    const r = s.players[0].rounds[0];
+    expect(r.isRoundTotal).toBe(true);
+    expect(r.throwDetails[0].isRoundTotal).toBe(true);
+  });
+});

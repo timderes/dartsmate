@@ -156,7 +156,12 @@
       "ownStart": "Legs won with own throw-in",
       "breakOfThrow": "Break of throw (legs won against throw)",
       "doubleShare": "Double share of all darts",
-      "tripleShare": "Triple share of all darts"
-    }
+      "tripleShare": "Triple share of all darts",
+      "exactRounds": "Rounds with exact darts"
+    },
+    "sumPlayer": "Round totals",
+    "exactShare": "{{share}} % exact",
+    "basedOn": "{{name}}: based on {{exact}} of {{total}} rounds with exact darts",
+    "exactOnly": "Only available with exact dart input"
   }
 }

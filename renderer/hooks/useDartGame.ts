@@ -145,6 +145,7 @@ export const gameReducer = (
         isMissed: total === 0,
         isDouble: finishes,
         isTriple: false,
+        isRoundTotal: true,
       };
 
       const newState: GameState = {
@@ -224,6 +225,9 @@ export const gameReducer = (
             : 0,
         roundTotal: totalRoundScore,
         throwDetails: finalRoundDetails,
+        ...(state.matchRound.length === 1 && state.matchRound[0].isRoundTotal
+          ? { isRoundTotal: true as const }
+          : {}),
       };
 
       // 4. Update Player with round data

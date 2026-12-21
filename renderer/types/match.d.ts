@@ -33,6 +33,8 @@ export type MatchRound = {
   roundAverage: number;
   roundTotal: number;
   throwDetails: DartThrow[];
+  /** Entered as a round total (quick input): no per-dart data. Missing on older matches, see `isRoundTotalRound`. */
+  isRoundTotal?: true;
 };
 
 export type DartboardZone = "BULLSEYE" | "NUMBER" | "MISSED" | "OUTER_BULL";
@@ -45,4 +47,6 @@ export type DartThrow = {
   isTriple: boolean;
   score: number;
   dartboardZone: number; // The specific zone on the dartboard where the throw landed
+  /** Synthetic throw carrying a whole round total (quick input). */
+  isRoundTotal?: true;
 };

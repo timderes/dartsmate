@@ -156,7 +156,12 @@
       "ownStart": "Legs mit eigenem Anwurf gewonnen",
       "breakOfThrow": "Break of Throw (Legs gegen Anwurf)",
       "doubleShare": "Double-Anteil an allen Darts",
-      "tripleShare": "Triple-Anteil an allen Darts"
-    }
+      "tripleShare": "Triple-Anteil an allen Darts",
+      "exactRounds": "Aufnahmen mit exakten Darts"
+    },
+    "sumPlayer": "Summeneingabe",
+    "exactShare": "{{share}} % exakt",
+    "basedOn": "{{name}}: basiert auf {{exact}} von {{total}} Aufnahmen mit exakten Darts",
+    "exactOnly": "Nur bei exakter Eingabe verfügbar"
   }
 }

@@ -52,6 +52,13 @@ const ProStatsPanel = ({ players }: { players: ProStatsEntry[] }) => {
 
   const rows: Row[] = [
     {
+      key: "exactRounds",
+      text: (s) =>
+        s.rounds > 0 && s.exactRounds < s.rounds
+          ? `${s.exactRounds}/${s.rounds} (${int((s.exactRounds / s.rounds) * 100)} %)`
+          : undefined,
+    },
+    {
       key: "average",
       text: (s) => (s.darts > 0 ? avg(s.average) : undefined),
       num: (s) => (s.darts > 0 ? s.average : undefined),
@@ -140,8 +147,8 @@ const ProStatsPanel = ({ players }: { players: ProStatsEntry[] }) => {
     },
     ...(["legsIn9", "legsIn12", "legsIn15"] as const).map((key): Row => ({
       key,
-      text: (s) => String(s[key]),
-      num: (s) => s[key],
+      text: (s) => (s.legsWonExact > 0 ? String(s[key]) : undefined),
+      num: (s) => (s.legsWonExact > 0 ? s[key] : undefined),
       better: "high",
     })),
     ...(["count60", "count100", "count140", "count180"] as const).map(
@@ -245,6 +252,19 @@ const ProStatsPanel = ({ players }: { players: ProStatsEntry[] }) => {
     (p) => !!p.stats.ownStart || !!p.stats.breakOfThrow,
   );
   const heatPlayers = players.filter((p) => p.stats.knownDarts > 0);
+  const anyExact = players.some((p) => p.stats.exactRounds > 0);
+  const anyPartial = players.some(
+    (p) => p.stats.rounds > 0 && p.stats.exactRounds < p.stats.rounds,
+  );
+  /** Short quality tag below a player name; nothing at 100 % exact. */
+  const quality = (s: PlayerMatchStats): string | undefined => {
+    if (s.rounds === 0 || s.exactRounds === s.rounds) return undefined;
+    return s.exactRounds === 0
+      ? t("proStats.sumPlayer")
+      : t("proStats.exactShare", {
+          share: int((s.exactRounds / s.rounds) * 100),
+        });
+  };
 
   if (visibleRows.length === 0) {
     return <Text c="dimmed">{t("proStats.empty")}</Text>;
@@ -264,6 +284,11 @@ const ProStatsPanel = ({ players }: { players: ProStatsEntry[] }) => {
                 {players.map((p, i) => (
                   <Table.Th key={i} ta="right">
                     {names[i]}
+                    {quality(p.stats) && (
+                      <Text c="dimmed" fz="xs" fw={400}>
+                        {quality(p.stats)}
+                      </Text>
+                    )}
                   </Table.Th>
                 ))}
               </Table.Tr>
@@ -311,6 +336,27 @@ const ProStatsPanel = ({ players }: { players: ProStatsEntry[] }) => {
           <Text c="dimmed" fz="xs">
             {t("proStats.consistencyNote")}
           </Text>
+          {anyPartial &&
+            players
+              .filter(
+                (p) =>
+                  p.stats.exactRounds > 0 &&
+                  p.stats.exactRounds < p.stats.rounds,
+              )
+              .map((p, i) => (
+                <Text key={i} c="dimmed" fz="xs">
+                  {t("proStats.basedOn", {
+                    name: p.name,
+                    exact: p.stats.exactRounds,
+                    total: p.stats.rounds,
+                  })}
+                </Text>
+              ))}
+          {anyPartial && (
+            <Text c="dimmed" fz="xs">
+              {t("proStats.exactOnly")}
+            </Text>
+          )}
           {!hasThrowIn && (
             <Text c="dimmed" fz="xs">
               {t("proStats.throwInNote")}
@@ -340,6 +386,16 @@ const ProStatsPanel = ({ players }: { players: ProStatsEntry[] }) => {
             />
           </Paper>
         )}
+        {!anyExact && players.some((p) => p.stats.rounds > 0) && (
+          <Paper withBorder p="md">
+            <Title order={5} mb="sm">
+              {t("proStats.doublesTitle")}
+            </Title>
+            <Text c="dimmed" fz="sm">
+              {t("proStats.exactOnly")}
+            </Text>
+          </Paper>
+        )}
         {doubleData.length > 0 && (
           <Paper withBorder p="md">
             <Title order={5} mb="sm">
@@ -359,6 +415,17 @@ const ProStatsPanel = ({ players }: { players: ProStatsEntry[] }) => {
           </Paper>
         )}
       </SimpleGrid>
+
+      {!anyExact && players.some((p) => p.stats.rounds > 0) && (
+        <Paper withBorder p="md">
+          <Title order={5} mb="xs">
+            {t("proStats.heatTitle")}
+          </Title>
+          <Text c="dimmed" fz="sm">
+            {t("proStats.exactOnly")}
+          </Text>
+        </Paper>
+      )}
 
       {heatPlayers.length > 0 && (
         <Paper withBorder p="md">

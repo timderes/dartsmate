@@ -57,11 +57,18 @@ export const canFinishWith = (
   return !!route && route.length <= dartsLeft;
 };
 
-/** Sum-input rounds carry one synthetic dart without a board zone. */
-const isSynthetic = (details: DartThrow[]): boolean =>
-  details.length === 1 &&
-  details[0].dartboardZone === 0 &&
-  details[0].score > 0;
+/**
+ * Round entered as a total (quick input): one synthetic dart without a board
+ * zone. Marked explicitly in newer matches, recognised by shape in older ones.
+ */
+export const isRoundTotalRound = (round: MatchRound): boolean => {
+  if (round.isRoundTotal) return true;
+  const d = round.throwDetails ?? [];
+  return (
+    d.length === 1 &&
+    (d[0].isRoundTotal === true || (d[0].dartboardZone === 0 && d[0].score > 0))
+  );
+};
 
 /**
  * Replays a player's rounds and derives remaining score, legs and dart-level
@@ -89,7 +96,7 @@ export const analyzeRounds = (
       legIndex = mappedLeg;
     }
     const details = round.throwDetails ?? [];
-    const synthetic = isSynthetic(details);
+    const synthetic = isRoundTotalRound(round);
     const total = Number.isFinite(round.roundTotal) ? round.roundTotal : 0;
     const start = remaining;
     const after = start - total;
