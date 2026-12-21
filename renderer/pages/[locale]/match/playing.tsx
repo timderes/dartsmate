@@ -1,5 +1,6 @@
 import { TypedText } from "@/components/match/TypedText";
 import MatchIntro from "@/components/match/MatchIntro";
+import classes from "@/components/match/PlayingLayout.module.css";
 import type { NextPage } from "next";
 import { makeStaticProperties } from "@/lib/getStatic";
 import {
@@ -7,24 +8,16 @@ import {
   Badge,
   Button,
   Card,
-  Divider,
-  Flex,
-  Grid,
   Group,
   LoadingOverlay,
-  type MantineColorScheme,
   NumberFormatter,
   NumberInput,
   SegmentedControl,
   Progress,
-  SimpleGrid,
   Stack,
   Text,
   Tooltip,
-  darken,
   getThemeColor,
-  lighten,
-  rem,
   useMantineTheme,
 } from "@mantine/core";
 import { useTranslation } from "next-i18next/pages";
@@ -80,10 +73,6 @@ const PlayingPage: NextPage = () => {
 
   const { isBotTurn, message: botMessage } = useBotDriver(state, actions);
 
-  const [colorScheme] = useLocalStorage<MantineColorScheme>({
-    key: "mantine-color-scheme-value",
-  });
-
   // Derived state for the UI
   const scores = getScores(matchRound);
   const totalRoundScore = getTotalRoundScore(scores);
@@ -118,22 +107,7 @@ const PlayingPage: NextPage = () => {
     return <LoadingOverlay />;
   }
 
-  const getCardBackgroundColor = (
-    color: string,
-    index: number,
-  ): string | undefined => {
-    if (index === currentPlayerIndex) {
-      if (colorScheme === "dark") {
-        return darken(getThemeColor(color, theme), 0.7);
-      }
-
-      if (colorScheme === "light") {
-        return lighten(getThemeColor(color, theme), 0.7);
-      }
-    }
-
-    return undefined;
-  };
+  const activePlayer = players[currentPlayerIndex];
 
   const openAbortModal = () =>
     modals.openConfirmModal({
@@ -190,177 +164,168 @@ const PlayingPage: NextPage = () => {
       players.every((p) => p.rounds.length === 0) ? (
         <MatchIntro players={players} onDone={() => setIntroDone(true)} />
       ) : null}
-      <Grid gap={0}>
-        <Grid.Col span={{ md: 8, xl: 9 }}>
-          <Grid gap={0}>
-            {players.map((player, index) => {
-              const progressValue = (player.scoreLeft / initialScore) * 100;
-              return (
-                <Grid.Col
-                  span={{
-                    md: 6,
-                    xl: 4,
-                  }}
-                  key={player.uuid}
-                >
-                  <Card
-                    radius={0}
-                    px={0}
-                    pb={0}
-                    m="lg"
-                    bg={getCardBackgroundColor(player.color, index)}
-                  >
-                    {index === currentLegStartingPlayerIndex ? (
-                      <Tooltip label={t("match:startingPlayer")} withArrow>
-                        <Badge
-                          color="teal"
-                          size="sm"
-                          pos="absolute"
-                          right={16}
-                          top={player.isWinner ? 56 : 16}
-                          leftSection={<IconPlayerPlay size={14} />}
-                        >
-                          {t("match:startingPlayer")}
+      <div className={classes.root}>
+        <div className={classes.top}>
+          {activePlayer ? (
+            <div
+              className={classes.active}
+              key={activePlayer.uuid}
+              style={
+                {
+                  "--pc": getThemeColor(activePlayer.color, theme),
+                } as React.CSSProperties
+              }
+            >
+              <Group wrap="nowrap" gap="sm">
+                <ProfileAvatar size="lg" profile={activePlayer} />
+                <Stack gap={0} style={{ flex: 1, minWidth: 0 }}>
+                  <Text opacity={0.6} fz="xs" truncate>
+                    {getFormattedName(activePlayer.name)}
+                  </Text>
+                  <Text fz="h3" fw="bold" truncate>
+                    {activePlayer.username}
+                  </Text>
+                </Stack>
+                {activePlayer.isWinner ? (
+                  <IconCrown color="gold" size={28} />
+                ) : null}
+                {getBot(activePlayer.uuid) ? (
+                  <Badge size="sm" variant="light">
+                    {t("match:bot")}
+                  </Badge>
+                ) : null}
+                {currentPlayerIndex === currentLegStartingPlayerIndex ? (
+                  <Tooltip label={t("match:startingPlayer")} withArrow>
+                    <Badge
+                      color="teal"
+                      size="sm"
+                      leftSection={<IconPlayerPlay size={12} />}
+                    >
+                      {t("match:startingPlayer")}
+                    </Badge>
+                  </Tooltip>
+                ) : null}
+              </Group>
+
+              <div className={classes.score}>
+                <NumberFormatter value={activePlayer.scoreLeft} />
+              </div>
+
+              <Group justify="center" gap="xl">
+                <Tooltip label={t("stats.avg")} withArrow>
+                  <Text fz="lg" style={{ cursor: "help" }}>
+                    Ø{" "}
+                    <NumberFormatter
+                      decimalScale={2}
+                      value={getMatchAverage(activePlayer.rounds)}
+                    />
+                  </Text>
+                </Tooltip>
+                <Text fz="lg" fw="bold">
+                  <NumberFormatter value={totalRoundScore} />
+                </Text>
+              </Group>
+
+              <div className={classes.darts}>
+                {Array.from({ length: THROWS_PER_ROUND }, (_, index) => {
+                  const thrownScore = scores[index];
+                  const checkoutOption =
+                    checkout?.[index - scores.length] ?? undefined;
+                  const {
+                    isTriple,
+                    isDouble,
+                    dartboardZone: scoreZone,
+                  } = matchRound[index] ?? {};
+                  const displayScore = isTriple
+                    ? `T${scoreZone}`
+                    : isDouble
+                      ? `D${scoreZone}`
+                      : thrownScore;
+                  const hit = thrownScore !== undefined;
+                  return (
+                    <div
+                      key={index}
+                      className={`${classes.dart} ${hit ? classes.dartHit : ""}`}
+                    >
+                      {hit ? (
+                        <Text fw={500}>{displayScore}</Text>
+                      ) : checkoutOption ? (
+                        <Badge autoContrast size="lg" radius="xs">
+                          {checkoutOption}
                         </Badge>
-                      </Tooltip>
-                    ) : undefined}
-                    {getBot(player.uuid) ? (
-                      <Badge
-                        size="sm"
-                        variant="light"
-                        pos="absolute"
-                        right={16}
-                        top={player.isWinner ? 96 : 48}
-                      >
-                        {t("match:bot")}
-                      </Badge>
-                    ) : undefined}
-                    {player.isWinner ? (
-                      <Tooltip
-                        label={t("match:playerWon", {
-                          PLAYER_NAME: player.username,
-                        })}
-                        withArrow
-                      >
-                        <IconCrown
-                          style={{
-                            position: "absolute",
-                            right: 16,
-                            top: 16,
-                          }}
-                          color="gold"
-                          size={32}
-                        />
-                      </Tooltip>
-                    ) : undefined}
+                      ) : (
+                        <Text>–</Text>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
 
-                    <Stack>
-                      <Group px="lg">
-                        <ProfileAvatar size="lg" profile={player} />
-                        <Stack align="start" gap={0}>
-                          <Text opacity={0.6} fz="xs">
-                            {getFormattedName(player.name)}
-                          </Text>
-                          <Text fz="h2" fw="bold">
-                            {player.username}
-                          </Text>
-                        </Stack>
-                      </Group>
+              <Progress
+                color={activePlayer.color}
+                radius="xl"
+                size="sm"
+                value={(activePlayer.scoreLeft / initialScore) * 100}
+              />
+              <Text fz="xs" opacity={0.65} ta="center" tt="uppercase">
+                {t("stats.firstNineAvg")}:{" "}
+                <NumberFormatter
+                  decimalScale={2}
+                  defaultValue={0}
+                  value={getFirstNineAverage(activePlayer.rounds)}
+                />
+                {" · "}
+                {t("stats.highestScore")}:{" "}
+                {getHighestScore(activePlayer.rounds)}
+                {" · "}
+                {t("stats.dartsThrown")}:{" "}
+                {getTotalDartsThrown(activePlayer.rounds)}
+                {state.legs > 1
+                  ? ` · ${t("leg", { count: 2 })}: ${activePlayer.legsWon ?? 0}`
+                  : ""}
+                {state.sets > 1
+                  ? ` · ${t("set", { count: 2 })}: ${activePlayer.setsWon ?? 0}`
+                  : ""}
+              </Text>
+            </div>
+          ) : null}
 
-                      <Stack gap={0} ta="center">
-                        <Text
-                          c={player.color}
-                          fw="bold"
-                          px="lg"
-                          fz={{ md: rem(40), lg: rem(60), xl: rem(100) }}
-                        >
-                          <NumberFormatter value={player.scoreLeft} />
-                        </Text>
-                        <Tooltip label={t("stats.avg")} withArrow>
-                          <Text
-                            fz="lg"
-                            style={{
-                              cursor: "help",
-                            }}
-                          >
-                            <NumberFormatter
-                              decimalScale={2}
-                              value={getMatchAverage(players[index].rounds)}
-                            />
-                          </Text>
-                        </Tooltip>
-                      </Stack>
-                      <Divider
-                        label={t("routes.statistics")}
-                        color={
-                          index === currentPlayerIndex
-                            ? player.color
-                            : undefined
-                        }
+          <div className={classes.side}>
+            {players.map((player, index) =>
+              index === currentPlayerIndex ? null : (
+                <div key={player.uuid} className={classes.compact}>
+                  <ProfileAvatar size="md" profile={player} />
+                  <Stack gap={0} style={{ flex: 1, minWidth: 0 }}>
+                    <Text fw={500} truncate>
+                      {player.username}
+                      {getBot(player.uuid) ? (
+                        <Badge ml={6} size="xs" variant="light">
+                          {t("match:bot")}
+                        </Badge>
+                      ) : null}
+                    </Text>
+                    <Text fz="xs" opacity={0.6}>
+                      Ø{" "}
+                      <NumberFormatter
+                        decimalScale={1}
+                        value={getMatchAverage(player.rounds)}
                       />
-                      <Flex
-                        direction="column"
-                        tt="uppercase"
-                        fz="xs"
-                        px="lg"
-                        opacity={0.7}
-                        justify="space-between"
-                      >
-                        <span>
-                          {t("stats.firstNineAvg")}:{" "}
-                          <NumberFormatter
-                            decimalScale={2}
-                            defaultValue={0}
-                            value={getFirstNineAverage(players[index].rounds)}
-                          />
-                        </span>
-                        <span>
-                          {t("stats.highestScore")}:{" "}
-                          <NumberFormatter
-                            defaultValue={0}
-                            value={getHighestScore(players[index].rounds)}
-                          />
-                        </span>
-                        <span>
-                          {t("stats.dartsThrown")}:{" "}
-                          {/* Fixed lazy calculation with proper utility */}
-                          {getTotalDartsThrown(players[index].rounds)}
-                        </span>
-                        {state.legs > 1 && ( // No need to show leg count if it's a single-leg match
-                          <span>
-                            {t("leg", {
-                              // Always use plural here
-                              count: 2,
-                            })}
-                            : {players[index].legsWon ?? 0}
-                          </span>
-                        )}
-                        {state.sets > 1 && (
-                          <span>
-                            {t("set", {
-                              // Always use plural here
-                              count: 2,
-                            })}
-                            : {players[index].setsWon ?? 0}
-                          </span>
-                        )}
-                      </Flex>
-                      <Progress
-                        color={player.color}
-                        radius={0}
-                        value={progressValue}
-                      />
-                    </Stack>
-                  </Card>
-                </Grid.Col>
-              );
-            })}
-          </Grid>
-        </Grid.Col>
-        <Grid.Col component="aside" span="auto" p="lg">
-          <Stack gap="sm">
+                      {state.legs > 1
+                        ? ` · ${t("leg", { count: 2 })}: ${player.legsWon ?? 0}`
+                        : ""}
+                    </Text>
+                  </Stack>
+                  {player.isWinner ? (
+                    <IconCrown color="gold" size={22} />
+                  ) : null}
+                  <Text fz={28} fw="bold" c={player.color}>
+                    <NumberFormatter value={player.scoreLeft} />
+                  </Text>
+                </div>
+              ),
+            )}
             {botMessage && (
-              <Card withBorder p="sm" key={botMessage.id}>
+              <Card withBorder p="sm" key={botMessage.id} className="dm-enter">
                 <Group wrap="nowrap" align="flex-start">
                   <Avatar
                     src={botMessage.bot.portrait}
@@ -376,159 +341,123 @@ const PlayingPage: NextPage = () => {
                 </Group>
               </Card>
             )}
-            <Stack
-              gap="sm"
-              style={
-                isBotTurn ? { pointerEvents: "none", opacity: 0.55 } : undefined
+          </div>
+        </div>
+
+        <div
+          className={classes.bar}
+          style={
+            isBotTurn ? { pointerEvents: "none", opacity: 0.55 } : undefined
+          }
+        >
+          <div className={classes.controls}>
+            <SegmentedControl
+              size="xs"
+              value={inputMode}
+              onChange={(v) =>
+                setInputMode(
+                  v === "board" ? "board" : v === "total" ? "total" : "exact",
+                )
               }
-            >
-              <SegmentedControl
-                fullWidth
-                value={inputMode}
-                onChange={(v) =>
-                  setInputMode(
-                    v === "board" ? "board" : v === "total" ? "total" : "exact",
-                  )
-                }
-                data={[
-                  { value: "exact", label: t("match:input.exact") },
-                  { value: "board", label: t("match:input.board") },
-                  { value: "total", label: t("match:input.total") },
-                ]}
-              />
-              {inputMode === "exact" && (
-                <SimpleGrid
-                  cols={{
-                    xs: 4,
-                    lg: 3,
-                  }}
+              data={[
+                { value: "exact", label: t("match:input.exact") },
+                { value: "board", label: t("match:input.board") },
+                { value: "total", label: t("match:input.total") },
+              ]}
+            />
+            {inputMode === "exact" && (
+              <>
+                <Button
+                  size="xs"
+                  onClick={() => actions.toggleMultiplier("double")}
+                  variant={scoreMultiplier.double ? undefined : "default"}
                 >
-                  {DARTBOARD_ZONES.map((zone) => (
-                    <Button
-                      onClick={() => actions.throwDart(zone)}
-                      variant="default"
-                      key={zone}
-                    >
-                      {zone}
-                    </Button>
-                  ))}
-                </SimpleGrid>
-              )}
-              {inputMode === "board" && (
-                <DartboardInput
-                  disabled={matchRound.length >= THROWS_PER_ROUND}
-                  onTap={handleBoardTap}
-                />
-              )}
-              {inputMode === "total" && (
-                <Stack gap="xs">
-                  <NumberInput
-                    min={0}
-                    max={180}
-                    allowDecimal={false}
-                    value={totalDraft}
-                    onChange={setTotalDraft}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") applyTotal();
-                    }}
-                    label={t("match:input.totalLabel")}
-                    description={t("match:input.totalHint")}
-                  />
-                  <Button variant="default" onClick={applyTotal}>
-                    {t("match:input.apply")}
-                  </Button>
-                </Stack>
-              )}
-              <Text
-                fz={{ md: rem(40), lg: rem(40), xl: rem(80) }}
-                ta="center"
-                fw="bold"
-              >
-                <NumberFormatter value={totalRoundScore} />
-              </Text>
-              <Group justify="center">
-                {Array.from({ length: THROWS_PER_ROUND }, (_, index) => {
-                  const thrownScore = scores[index];
-                  const completedThrows = scores.length;
-
-                  // Place the checkout options in the remaining slots
-                  const checkoutIndex = index - completedThrows;
-                  const checkoutOption = checkout?.[checkoutIndex] ?? undefined;
-                  const {
-                    isTriple,
-                    isDouble,
-                    dartboardZone: scoreZone,
-                  } = matchRound[index] ?? {};
-
-                  // Format the displayed score based on multiplier
-                  const displayScore = isTriple
-                    ? `T${scoreZone}`
-                    : isDouble
-                      ? `D${scoreZone}`
-                      : thrownScore;
-
-                  return (
-                    <Flex align="center" h={60} key={index}>
-                      {thrownScore ? (
-                        <Text opacity={0.5}>{displayScore}</Text>
-                      ) : checkoutOption ? (
-                        <Badge autoContrast size="xl" radius="xs">
-                          {checkoutOption}
-                        </Badge>
-                      ) : (
-                        <Text opacity={0.5}>-</Text>
-                      )}
-                    </Flex>
-                  );
-                })}
-              </Group>
-              <SimpleGrid cols={inputMode === "exact" ? 3 : 1}>
-                {inputMode === "exact" && (
-                  <>
-                    <Button
-                      onClick={() => actions.toggleMultiplier("double")}
-                      variant={scoreMultiplier.double ? undefined : "default"}
-                    >
-                      {t("match:multipliers.double")}
-                    </Button>
-                    <Button
-                      onClick={() => actions.toggleMultiplier("triple")}
-                      variant={scoreMultiplier.triple ? undefined : "default"}
-                    >
-                      {t("match:multipliers.triple")}
-                    </Button>
-                  </>
-                )}
-                <Tooltip label={t("match:removeThrows")} withArrow>
-                  <Button
-                    disabled={matchRound.length === 0}
-                    onClick={() => actions.undoThrow()}
-                    variant="default"
-                  >
-                    <IconEraser />
-                  </Button>
-                </Tooltip>
-              </SimpleGrid>
+                  {t("match:multipliers.double")}
+                </Button>
+                <Button
+                  size="xs"
+                  onClick={() => actions.toggleMultiplier("triple")}
+                  variant={scoreMultiplier.triple ? undefined : "default"}
+                >
+                  {t("match:multipliers.triple")}
+                </Button>
+              </>
+            )}
+            <Tooltip label={t("match:removeThrows")} withArrow>
               <Button
-                disabled={matchStatus === "finished"}
-                onClick={() => actions.nextTurn()}
+                size="xs"
+                disabled={matchRound.length === 0}
+                onClick={() => actions.undoThrow()}
+                variant="default"
               >
-                {t("match:nextPlayer")}
+                <IconEraser size={16} />
               </Button>
-              <Divider />
-              {getMatchWinner(state) ? (
-                <Button onClick={() => handleFinishedMatch()}>
-                  {t("match:closeFinishedMatch")}
+            </Tooltip>
+            <div className={classes.spacer} />
+            <Button
+              size="xs"
+              disabled={matchStatus === "finished"}
+              onClick={() => actions.nextTurn()}
+            >
+              {t("match:nextPlayer")}
+            </Button>
+            {getMatchWinner(state) ? (
+              <Button size="xs" onClick={() => handleFinishedMatch()}>
+                {t("match:closeFinishedMatch")}
+              </Button>
+            ) : (
+              <Button
+                size="xs"
+                variant="default"
+                onClick={() => openAbortModal()}
+              >
+                {t("match:abortMatch")}
+              </Button>
+            )}
+          </div>
+          {inputMode === "exact" && (
+            <div className={classes.zones}>
+              {DARTBOARD_ZONES.map((zone) => (
+                <Button
+                  size="compact-md"
+                  onClick={() => actions.throwDart(zone)}
+                  variant="default"
+                  key={zone}
+                >
+                  {zone}
                 </Button>
-              ) : (
-                <Button onClick={() => openAbortModal()}>
-                  {t("match:abortMatch")}
-                </Button>
-              )}
-            </Stack>
-          </Stack>
-        </Grid.Col>
-      </Grid>
+              ))}
+            </div>
+          )}
+          {inputMode === "board" && (
+            <div className={classes.board}>
+              <DartboardInput
+                disabled={matchRound.length >= THROWS_PER_ROUND}
+                onTap={handleBoardTap}
+              />
+            </div>
+          )}
+          {inputMode === "total" && (
+            <Group align="flex-end" gap="xs">
+              <NumberInput
+                min={0}
+                max={180}
+                allowDecimal={false}
+                value={totalDraft}
+                onChange={setTotalDraft}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") applyTotal();
+                }}
+                label={t("match:input.totalLabel")}
+                description={t("match:input.totalHint")}
+              />
+              <Button variant="default" onClick={applyTotal}>
+                {t("match:input.apply")}
+              </Button>
+            </Group>
+          )}
+        </div>
+      </div>
     </OnlyControlsLayout>
   );
 };
