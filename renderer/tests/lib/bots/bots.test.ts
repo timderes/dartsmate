@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import { BOTS } from "@/lib/bots/bots";
 import { commentOnStyle, greet, say } from "@/lib/bots/commentary";
 import { planTarget, parseToken } from "@/lib/bots/planTarget";
-import { hitChance, resultScore, throwDart } from "@/lib/bots/throwDart";
+import {
+  fieldAt,
+  resultScore,
+  spreadOf,
+  throwDart,
+} from "@/lib/bots/throwDart";
 
 const seq = (...v: number[]) => {
   let i = 0;
@@ -12,14 +17,27 @@ const seq = (...v: number[]) => {
 describe("throwDart", () => {
   const triple20 = { zone: 20, multiplier: 3 as const };
 
-  it("hits exactly when the roll is below the hit chance", () => {
-    expect(throwDart(triple20, { level: 1 }, seq(0))).toEqual(triple20);
+  it("maps board coordinates to the right field", () => {
+    expect(fieldAt(0, 0)).toEqual({ zone: 50, multiplier: 1 });
+    expect(fieldAt(0, 103)).toEqual(triple20);
+    expect(fieldAt(0, 166)).toEqual({ zone: 20, multiplier: 2 });
+    expect(fieldAt(0, 135)).toEqual({ zone: 20, multiplier: 1 });
+    expect(fieldAt(0, 200)).toEqual({ zone: 0, multiplier: 1 });
+    expect(fieldAt(103, 0)).toEqual({ zone: 6, multiplier: 3 });
+    expect(fieldAt(0, -103)).toEqual({ zone: 3, multiplier: 3 });
   });
 
-  it("never scores more than aimed on a miss unless it is a lucky neighbour triple", () => {
-    const rng = seq(0.99, 0.1);
-    const r = throwDart(triple20, { level: 0 }, rng);
-    expect(r).toEqual({ zone: 20, multiplier: 1 });
+  it("misses land next to the target, not anywhere on the board", () => {
+    let state = 99;
+    const rng = () =>
+      (state = (state * 1664525 + 1013904223) % 4294967296) / 4294967296;
+    const near = new Set([20, 1, 5, 18, 12, 0]);
+    let off = 0;
+    for (let i = 0; i < 3000; i++) {
+      const r = throwDart(triple20, { level: 0.6 }, rng);
+      if (!near.has(r.zone)) off++;
+    }
+    expect(off / 3000).toBeLessThan(0.1);
   });
 
   it("stronger bots hit more often (statistically)", () => {
@@ -37,9 +55,10 @@ describe("throwDart", () => {
     expect(run(0.9)).toBeGreaterThan(run(0.2) * 2);
   });
 
-  it("hit chance stays within sane bounds for out-of-range skill", () => {
-    expect(hitChance(triple20, { level: 5 })).toBeLessThan(1);
-    expect(hitChance(triple20, { level: -5 })).toBeGreaterThan(0);
+  it("spread shrinks with skill and stays sane for out-of-range skill", () => {
+    expect(spreadOf({ level: 1 })).toBeLessThan(spreadOf({ level: 0.2 }));
+    expect(spreadOf({ level: 5 })).toBeGreaterThan(0);
+    expect(spreadOf({ level: -5 })).toBeLessThan(100);
   });
 
   it("results are never invalid zones or scores", () => {

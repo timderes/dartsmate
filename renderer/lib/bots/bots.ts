@@ -105,7 +105,7 @@ const CORE: BotProfile[] = [
     color: "orange",
     tier: "free",
     rating: 50,
-    skill: { level: 0.34 },
+    skill: { level: 0.5 },
     lines: {
       greeting: [
         "Hey, da bist du ja! Das Bier steht schon bereit, kann losgehen.",

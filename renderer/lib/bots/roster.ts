@@ -17,7 +17,7 @@ export const ROSTER: BotProfile[] = [
     tier: "free",
     rating: 35,
     chatty: 0.5,
-    skill: { level: 0.05, overconfident: true },
+    skill: { level: 0.17, overconfident: true },
     lines: {
       greeting: [
         "Right, lad. Heute zeig ich dir, wie man das macht.",
@@ -120,7 +120,7 @@ export const ROSTER: BotProfile[] = [
     rating: 40,
     chatty: 1,
     styleEvery: 4,
-    skill: { level: 0.24 },
+    skill: { level: 0.28 },
     lines: {
       greeting: [
         "Hey, na? Alles klar bei dir? Erzähl mal, wie war dein Tag?",
@@ -209,7 +209,7 @@ export const ROSTER: BotProfile[] = [
     tier: "free",
     rating: 45,
     chatty: 0.6,
-    skill: { level: 0.3, streak: 0.25 },
+    skill: { level: 0.34, streak: 0.25 },
     lines: {
       greeting: [
         "¡Hola! Ich bin heute in Stimmung. Hoffentlich bleibt das so!",
@@ -293,7 +293,7 @@ export const ROSTER: BotProfile[] = [
     tier: "free",
     rating: 55,
     chatty: 0.8,
-    skill: { level: 0.4 },
+    skill: { level: 0.55 },
     lines: {
       greeting: [
         "Top of the evening! Ich wette ein Getränk, dass ich heute gewinne.",
@@ -388,7 +388,7 @@ export const ROSTER: BotProfile[] = [
     rating: 55,
     chatty: 0.5,
     styleEvery: 3,
-    skill: { level: 0.42 },
+    skill: { level: 0.56 },
     lines: {
       greeting: [
         "Hallo! Ich hab mich vorbereitet. Wir können loslegen.",
@@ -482,7 +482,7 @@ export const ROSTER: BotProfile[] = [
     tier: "free",
     rating: 60,
     chatty: 0.35,
-    skill: { level: 0.5 },
+    skill: { level: 0.62 },
     lines: {
       greeting: [
         "Dzień dobry! Bereit? Ich hab die Checkout-Tabelle im Kopf.",
@@ -563,7 +563,7 @@ export const ROSTER: BotProfile[] = [
     tier: "free",
     rating: 65,
     chatty: 0.4,
-    skill: { level: 0.6 },
+    skill: { level: 0.68 },
     lines: {
       greeting: [
         "Hoi! Das wird ein gutes Spiel, glaub ich. Oder auch nicht, wir werden sehen.",
@@ -636,7 +636,7 @@ export const ROSTER: BotProfile[] = [
     tier: "free",
     rating: 70,
     chatty: 0.3,
-    skill: { level: 0.7 },
+    skill: { level: 0.75 },
     lines: {
       greeting: [
         "Guten Tag. Danke, dass du mit mir spielst. Ich freue mich.",
