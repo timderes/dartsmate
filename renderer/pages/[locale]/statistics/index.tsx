@@ -193,6 +193,7 @@ const StatisticsPage = () => {
                   value={(o.botSummary.wins / o.botSummary.played) * 100}
                   size="lg"
                   radius="xl"
+                  color="green"
                 />
               </Stack>
             ) : (

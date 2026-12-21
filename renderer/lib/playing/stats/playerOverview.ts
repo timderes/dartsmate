@@ -79,7 +79,6 @@ export const computePlayerOverview = (
   const wins = entries.filter((e) => e.me.isWinner).length;
   const attempts = sum(all.map((s) => s.doubleAttempts));
   const hits = sum(all.map((s) => s.doubleHits));
-  const firstNineWeighted = entries.filter((e) => e.stats.rounds > 0);
 
   const records = new Map<
     string,
@@ -122,10 +121,7 @@ export const computePlayerOverview = (
     winRate: entries.length ? (wins / entries.length) * 100 : 0,
     darts,
     average: per3(points, darts),
-    firstNineAverage: firstNineWeighted.length
-      ? sum(firstNineWeighted.map((e) => e.stats.firstNineAverage)) /
-        firstNineWeighted.length
-      : 0,
+    firstNineAverage: mergeMatchStats(all).firstNineAverage,
     bestAverage: all.reduce((m, s) => Math.max(m, s.average), 0),
     highestScore: all.reduce((m, s) => Math.max(m, s.highestScore), 0),
     count180: sum(all.map((s) => s.count180)),

@@ -153,7 +153,11 @@ const BotGrid = ({
               <Divider style={{ flex: 1 }} />
             </Group>
           )}
-          <SimpleGrid cols={{ base: 2, lg: 3, xl: 4 }} spacing="xs">
+          <SimpleGrid
+            cols={{ base: 2, lg: 3, xl: 4 }}
+            spacing="xs"
+            style={{ gridAutoRows: "1fr" }}
+          >
             <Stagger step={30} maxDelay={400}>
               {list.map((bot) => {
                 const rec = records[bot.id];
@@ -166,6 +170,7 @@ const BotGrid = ({
                     aria-pressed={selected}
                     p="sm"
                     h="100%"
+                    w="100%"
                     style={{
                       position: "relative",
                       border: `${selected ? 2 : 1}px solid ${
