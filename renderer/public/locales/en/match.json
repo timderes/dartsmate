@@ -62,5 +62,31 @@
     "duelAverage": "Ø in your duels",
     "firstDuel": "First duel – never played each other before",
     "played": "{{COUNT}} duels · latest results"
+  },
+  "history": {
+    "summary": {
+      "played": "Played",
+      "wins": "Wins",
+      "losses": "Losses",
+      "winRate": "Win rate"
+    },
+    "filters": {
+      "opponent": "Opponent",
+      "mode": "Mode",
+      "result": "Result",
+      "all": "All",
+      "reset": "Reset filters",
+      "noResultsTitle": "No matching matches",
+      "noResultsText": "No match was found with these filters."
+    },
+    "outcome": {
+      "won": "Won",
+      "lost": "Lost",
+      "aborted": "Aborted",
+      "open": "Open"
+    },
+    "legs": "{{LEGS}} legs",
+    "open": "View match",
+    "delete": "Delete match"
   }
 }

@@ -64,9 +64,7 @@ const StepOne = ({
           data={countries}
           searchable
           onChange={(value) =>
-            form.setValues({
-              country: value ?? "",
-            })
+            form.setFieldValue("country", value ?? undefined)
           }
         />
         <TextInput

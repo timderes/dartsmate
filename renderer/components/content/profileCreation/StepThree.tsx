@@ -1,13 +1,14 @@
-import { Button, Group, Paper, Title, Text } from "@mantine/core";
+import { Button, Group, Paper, Title, Text, Stack } from "@mantine/core";
 import { useTranslation } from "next-i18next/pages";
 import ProfileAvatar from "@/components/content/ProfileAvatar";
 import { IconCamera, IconPhotoUp, IconPhotoX } from "@tabler/icons-react";
 import { FileButton } from "@mantine/core";
-import { useState, useEffect } from "react";
+import { useRef } from "react";
 import resizeAvatarImage from "@/utils/avatars/resizeAvatarImage";
 import log from "electron-log/renderer";
 import type { FormRulesRecord, UseFormReturnType } from "@mantine/form";
 import type { Profile } from "@/types/profile";
+import { notifications } from "@mantine/notifications";
 
 const StepThree = ({
   form,
@@ -15,30 +16,26 @@ const StepThree = ({
   form: UseFormReturnType<Profile, Profile, FormRulesRecord<Profile>>;
 }) => {
   const { t } = useTranslation();
-  const [file, setFile] = useState<File | null>(null);
+  const resetRef = useRef<() => void>(null);
 
   const handleFileChange = (file: File | null) => {
     if (!file) return;
 
-    const reader = new FileReader();
-
-    reader.onload = async (e) => {
-      if (!e.target) return;
-
-      try {
-        const resizedBase64 = await resizeAvatarImage({ file: file });
+    resizeAvatarImage({ file })
+      .then((resizedBase64) => {
         form.setFieldValue("avatarImage", resizedBase64);
-      } catch (error) {
+      })
+      .catch((error) => {
         log.error("Error resizing the file: ", error);
-      }
-    };
-
-    reader.readAsDataURL(file);
+        notifications.show({
+          color: "red",
+          title: t("profile:notifications.resizeAvatarError.title"),
+          message: t("profile:notifications.resizeAvatarError.text"),
+        });
+      })
+      // Allows selecting the same file again after removing it
+      .finally(() => resetRef.current?.());
   };
-
-  useEffect(() => {
-    handleFileChange(file);
-  }, [file, setFile]);
 
   return (
     <Paper p="lg" withBorder>
@@ -46,7 +43,12 @@ const StepThree = ({
       <Text c="dimmed">
         {t("profile:stepsProfileCreation.avatar.description")}
       </Text>
-      <ProfileAvatar profile={form.values} size="xl" mt="lg" mx="auto" />
+      <Stack align="center" gap="xs" mt="lg">
+        <ProfileAvatar profile={form.values} size={120} />
+        <Text size="xs" c="dimmed">
+          {t("profile:avatarHint")}
+        </Text>
+      </Stack>
       <Group justify="center" mt="lg">
         <Button
           disabled
@@ -56,7 +58,8 @@ const StepThree = ({
           {t("profile:webcam")}
         </Button>
         <FileButton
-          onChange={setFile}
+          resetRef={resetRef}
+          onChange={handleFileChange}
           accept="image/png,image/jpeg"
           aria-label={t("profile:photoUpload")}
           multiple={false}
@@ -75,7 +78,10 @@ const StepThree = ({
           variant="default"
           leftSection={<IconPhotoX stroke={1.5} />}
           disabled={!form.values.avatarImage}
-          onClick={() => form.setFieldValue("avatarImage", undefined)}
+          onClick={() => {
+            form.setFieldValue("avatarImage", undefined);
+            resetRef.current?.();
+          }}
         >
           {t("profile:removePhotoUpload")}
         </Button>

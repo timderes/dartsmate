@@ -96,5 +96,20 @@
     "text": "This action cannot be undone. All data associated with this profile will be permanently deleted."
   },
   "createProfileText": "Do you want to create a profile?",
-  "cantDeleteDefaultProfile": "The default profile cannot be deleted!"
+  "cantDeleteDefaultProfile": "The default profile cannot be deleted!",
+  "avatarHint": "Without a picture your initials are shown.",
+  "previewPlaceholder": "Your name",
+  "previewUsernamePlaceholder": "@username",
+  "stepProgress": "Step {{CURRENT}} of {{TOTAL}}",
+  "recentMatches": "Recent matches",
+  "noRecentMatches": "No matches played yet.",
+  "winRate": "Win rate",
+  "wins": "Wins",
+  "losses": "Losses",
+  "profileLoading": "Loading profile...",
+  "noProfile": "No profile found",
+  "noProfileText": "Create a profile to see your stats.",
+  "createProfile": "Create profile",
+  "showAllMatches": "Show all matches",
+  "vs": "vs."
 }

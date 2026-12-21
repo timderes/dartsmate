@@ -62,5 +62,31 @@
     "duelAverage": "Ø in euren Duellen",
     "firstDuel": "Erstes Duell – bisher nie gegeneinander gespielt",
     "played": "{{COUNT}} Duelle · letzte Ergebnisse"
+  },
+  "history": {
+    "summary": {
+      "played": "Gespielt",
+      "wins": "Siege",
+      "losses": "Niederlagen",
+      "winRate": "Siegquote"
+    },
+    "filters": {
+      "opponent": "Gegner",
+      "mode": "Modus",
+      "result": "Ergebnis",
+      "all": "Alle",
+      "reset": "Filter zurücksetzen",
+      "noResultsTitle": "Keine passenden Spiele",
+      "noResultsText": "Mit diesen Filtern wurde kein Spiel gefunden."
+    },
+    "outcome": {
+      "won": "Sieg",
+      "lost": "Niederlage",
+      "aborted": "Abgebrochen",
+      "open": "Offen"
+    },
+    "legs": "{{LEGS}} Legs",
+    "open": "Spiel ansehen",
+    "delete": "Spiel löschen"
   }
 }

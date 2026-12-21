@@ -16,7 +16,7 @@ import { useProfile } from "@/contexts/ProfileContext";
 
 const SettingsPage = () => {
   const defaultProfile = useDefaultProfile();
-  const { refreshProfile } = useProfile();
+  const { refreshProfile, isLoading } = useProfile();
 
   const router = useRouter();
   const {
@@ -54,7 +54,15 @@ const SettingsPage = () => {
       <Stack>
         <Title>{t("profile:step.label.profile")}</Title>
         <Text>{t("settings:profile.text")}</Text>
-        {defaultProfile ? (
+        {isLoading && !defaultProfile ? (
+          <Group>
+            <Skeleton height={64} circle />
+            <Stack gap="xs">
+              <Skeleton height={16} width={160} />
+              <Skeleton height={12} width={100} />
+            </Stack>
+          </Group>
+        ) : defaultProfile ? (
           <>
             <Group>
               <ProfileAvatar size="lg" profile={defaultProfile} />

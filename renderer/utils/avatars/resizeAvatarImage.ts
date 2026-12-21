@@ -13,6 +13,7 @@ type ResizeImageProps = {
 };
 /**
  * Resizes an avatar image to the specified dimensions.
+ * Rejects when the file is not a readable image.
  */
 const resizeAvatarImage = ({
   file,
@@ -23,22 +24,41 @@ const resizeAvatarImage = ({
   width,
 }: ResizeImageProps): Promise<string> => {
   return new Promise((resolve, reject) => {
-    Resizer.imageFileResizer(
-      file,
-      height ?? DEFAULT_AVATAR_HEIGHT, // New height
-      width ?? DEFAULT_AVATAR_WIDTH, // New width
-      outputFormat,
-      quality,
-      rotation,
-      (uri) => {
-        if (typeof uri === "string") {
-          resolve(uri);
-        } else {
-          reject(new Error("Failed to resize image"));
-        }
-      },
-      "base64",
-    );
+    const resize = () =>
+      Resizer.imageFileResizer(
+        file,
+        height ?? DEFAULT_AVATAR_HEIGHT, // New height
+        width ?? DEFAULT_AVATAR_WIDTH, // New width
+        outputFormat,
+        quality,
+        rotation,
+        (uri) => {
+          if (typeof uri === "string") {
+            resolve(uri);
+          } else {
+            reject(new Error("Failed to resize image"));
+          }
+        },
+        "base64",
+      );
+
+    // The resizer never reports broken files, so make sure the file is a
+    // decodable image first.
+    const objectUrl = URL.createObjectURL(file);
+    const probe = new Image();
+    probe.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("The file is not a readable image"));
+    };
+    probe.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      try {
+        resize();
+      } catch (error) {
+        reject(error instanceof Error ? error : new Error(String(error)));
+      }
+    };
+    probe.src = objectUrl;
   });
 };
 

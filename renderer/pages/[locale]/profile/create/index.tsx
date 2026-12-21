@@ -1,6 +1,23 @@
 import type { NextPage } from "next";
 import { makeStaticProperties } from "@/lib/getStatic";
-import { Box, Button, Group, Stack, Stepper, Text } from "@mantine/core";
+import {
+  Box,
+  Button,
+  Group,
+  Paper,
+  Progress,
+  Stack,
+  Stepper,
+  Text,
+} from "@mantine/core";
+import ProfileAvatar from "@/components/content/ProfileAvatar";
+import getFormattedName from "@/utils/misc/getFormattedName";
+import FadeIn from "@/components/motion/FadeIn";
+import {
+  PROFILE_INPUT_STEPS,
+  getStepFields,
+  getStepProgress,
+} from "@/lib/profile/profileSteps";
 import { useTranslation } from "next-i18next/pages";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/router";
@@ -39,7 +56,7 @@ const CreateProfilePage: NextPage = () => {
   const [active, setActive] = useState(0);
   const isFirstPage = active === 0;
   // Hardcoded value based on the number of steps in the form. Maybe there is a better way to determine this?
-  const isLastPage = active === 3;
+  const isLastPage = active === PROFILE_INPUT_STEPS;
 
   const nextStep = () =>
     setActive((current) => (!isLastPage ? current + 1 : current));
@@ -90,9 +107,12 @@ const CreateProfilePage: NextPage = () => {
   };
 
   const validateAndGoToNextPage = () => {
-    const { hasErrors } = form.validate();
+    // Only the fields of the current step have to be valid to continue
+    const results = getStepFields(active).map((field) =>
+      form.validateField(field),
+    );
 
-    if (!hasErrors) {
+    if (!results.some((result) => result.hasError)) {
       nextStep();
     }
   };
@@ -101,37 +121,91 @@ const CreateProfilePage: NextPage = () => {
     <OnlyControlsLayout>
       <Box component="form" h={pageHeight} onSubmit={(e) => handleSubmit(e)}>
         <Stack p="lg" justify="space-between" maw={1200} mx="auto" h="100%">
-          <Stepper
-            active={active}
-            allowNextStepsSelect={false}
-            onStepClick={setActive}
-          >
-            <Stepper.Step
-              label={t("profile:step.label.profile")}
-              description=""
-            >
-              <StepOne form={form} />
-            </Stepper.Step>
-            <Stepper.Step label={t("profile:step.label.misc")} description="">
-              <StepTwo form={form} />
-            </Stepper.Step>
-            <Stepper.Step label={t("profile:step.label.avatar")} description="">
-              <StepThree form={form} />
-            </Stepper.Step>
-            <Stepper.Completed>
-              <Group grow>
-                <Button type="submit">
-                  {t("profile:buttons.createProfile")}
-                </Button>
-                <Button
-                  onClick={() => handleCancelProfileCreation()}
-                  variant="default"
-                >
-                  {t("cancel")}
-                </Button>
+          <Stack gap="md">
+            <Paper withBorder p="md">
+              <Group justify="space-between" wrap="nowrap">
+                <Group wrap="nowrap">
+                  <ProfileAvatar profile={form.values} size="lg" />
+                  <Stack gap={0}>
+                    <Text fw={600}>
+                      {getFormattedName(form.values.name) ||
+                        t("profile:previewPlaceholder")}
+                    </Text>
+                    <Text size="xs" c="dimmed">
+                      {form.values.username
+                        ? `@${form.values.username}`
+                        : t("profile:previewUsernamePlaceholder")}
+                    </Text>
+                  </Stack>
+                </Group>
+                <Stack gap={4} w={180}>
+                  <Text size="xs" c="dimmed" ta="right">
+                    {t("profile:stepProgress", {
+                      CURRENT: Math.min(active + 1, PROFILE_INPUT_STEPS),
+                      TOTAL: PROFILE_INPUT_STEPS,
+                    })}
+                  </Text>
+                  <Progress value={getStepProgress(active)} animated={false} />
+                </Stack>
               </Group>
-            </Stepper.Completed>
-          </Stepper>
+            </Paper>
+            <Stepper
+              active={active}
+              allowNextStepsSelect={false}
+              onStepClick={setActive}
+            >
+              <Stepper.Step
+                label={t("profile:step.label.profile")}
+                description=""
+              >
+                <FadeIn>
+                  <StepOne form={form} />
+                </FadeIn>
+              </Stepper.Step>
+              <Stepper.Step label={t("profile:step.label.misc")} description="">
+                <FadeIn>
+                  <StepTwo form={form} />
+                </FadeIn>
+              </Stepper.Step>
+              <Stepper.Step
+                label={t("profile:step.label.avatar")}
+                description=""
+              >
+                <FadeIn>
+                  <StepThree form={form} />
+                </FadeIn>
+              </Stepper.Step>
+              <Stepper.Completed>
+                <FadeIn>
+                  <Paper withBorder p="lg" mb="md">
+                    <Stack align="center" gap="xs">
+                      <ProfileAvatar profile={form.values} size={96} />
+                      <Text fw={600} size="lg">
+                        {getFormattedName(form.values.name)}
+                      </Text>
+                      <Text c="dimmed">@{form.values.username}</Text>
+                      <Text size="sm" ta="center">
+                        {t(
+                          "profile:stepsProfileCreation.completed.description",
+                        )}
+                      </Text>
+                    </Stack>
+                  </Paper>
+                </FadeIn>
+                <Group grow>
+                  <Button type="submit">
+                    {t("profile:buttons.createProfile")}
+                  </Button>
+                  <Button
+                    onClick={() => handleCancelProfileCreation()}
+                    variant="default"
+                  >
+                    {t("cancel")}
+                  </Button>
+                </Group>
+              </Stepper.Completed>
+            </Stepper>
+          </Stack>
           <Group justify="space-between">
             <Button variant="default" disabled={isFirstPage} onClick={prevStep}>
               {t("back")}

@@ -96,5 +96,20 @@
     "text": "Dieser Vorgang kann nicht rückgängig gemacht werden. Alle mit diesem Profil verbundenen Daten werden dauerhaft gelöscht."
   },
   "createProfileText": "Möchten Sie ein Profil erstellen?",
-  "cantDeleteDefaultProfile": "Das Standardprofil kann nicht gelöscht werden!"
+  "cantDeleteDefaultProfile": "Das Standardprofil kann nicht gelöscht werden!",
+  "avatarHint": "Ohne Bild werden deine Initialen angezeigt.",
+  "previewPlaceholder": "Dein Name",
+  "previewUsernamePlaceholder": "@benutzername",
+  "stepProgress": "Schritt {{CURRENT}} von {{TOTAL}}",
+  "recentMatches": "Letzte Spiele",
+  "noRecentMatches": "Noch keine Spiele gespielt.",
+  "winRate": "Siegquote",
+  "wins": "Siege",
+  "losses": "Niederlagen",
+  "profileLoading": "Profil wird geladen...",
+  "noProfile": "Kein Profil gefunden",
+  "noProfileText": "Lege ein Profil an, um deine Kennzahlen zu sehen.",
+  "createProfile": "Profil anlegen",
+  "showAllMatches": "Alle Spiele anzeigen",
+  "vs": "gegen"
 }

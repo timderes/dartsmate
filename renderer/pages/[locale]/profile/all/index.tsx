@@ -7,6 +7,7 @@ import {
   Divider,
   Flex,
   Grid,
+  Skeleton,
   Group,
   NavLink,
   ScrollArea,
@@ -129,6 +130,16 @@ const ProfileAllPage = () => {
               label={t("profile:buttons.createProfile")}
               onClick={() => handleCreateProfile()}
             />
+            {filteredProfiles === undefined
+              ? Array.from({ length: 4 }, (_, i) => (
+                  <Skeleton key={i} height={36} m="xs" />
+                ))
+              : null}
+            {filteredProfiles?.length === 0 ? (
+              <Text c="dimmed" fs="italic" p="md">
+                {t("profile:noProfile")}
+              </Text>
+            ) : null}
             {filteredProfiles?.map((profile) => (
               <NavLink
                 autoContrast
