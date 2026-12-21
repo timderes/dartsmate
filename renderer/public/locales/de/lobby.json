@@ -29,6 +29,46 @@
     "record": "Dein Stand: {{WINS}} Siege · {{LOSSES}} Niederlagen",
     "firstMeeting": "Ihr habt noch nicht gegeneinander gespielt.",
     "pick": "Wähle einen Bot, gegen den du spielen möchtest.",
-    "all": "Alle"
+    "all": "Alle",
+    "balance": "Deine Bilanz",
+    "wins": "Siege",
+    "losses": "Niederlagen",
+    "draws": "Unentschieden",
+    "rate": "Quote",
+    "played": "Duelle",
+    "yourAverage": "Dein Ø",
+    "botAverage": "Bot-Ø",
+    "vsRating": "{{DIFF}} gegenüber dem Bot-Rating ({{RATING}})",
+    "lastDuels": "Letzte Duelle",
+    "trend": "Dein Ø im Verlauf",
+    "signature": "Lieblingsfeld {{ZONE}}",
+    "overall": "Gesamtbilanz",
+    "beaten": "Bots besiegt",
+    "strongestBeaten": "Stärkster besiegt",
+    "favorite": "Häufigster Gegner",
+    "none": "Keine Bots für diese Auswahl.",
+    "trait": {
+      "moody": "launisch",
+      "steady": "konstant",
+      "overconfident": "übermütig",
+      "chatty": "redselig",
+      "quiet": "wortkarg"
+    },
+    "sort": {
+      "label": "Sortierung",
+      "strength": "Stärke aufsteigend",
+      "strengthDesc": "Stärke absteigend",
+      "wins": "Meiste Siege",
+      "winRate": "Beste Quote",
+      "name": "Name"
+    },
+    "balanceFilter": {
+      "label": "Bilanz",
+      "all": "Alle",
+      "played": "Schon gespielt",
+      "unplayed": "Noch nie gespielt",
+      "unbeaten": "Noch nicht besiegt",
+      "lost": "Gegen sie verloren"
+    }
   }
 }

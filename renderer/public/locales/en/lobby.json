@@ -29,6 +29,46 @@
     "record": "Your record: {{WINS}} wins · {{LOSSES}} losses",
     "firstMeeting": "You haven't played each other yet.",
     "pick": "Pick a bot to play against.",
-    "all": "All"
+    "all": "All",
+    "balance": "Your record",
+    "wins": "Wins",
+    "losses": "Losses",
+    "draws": "Draws",
+    "rate": "Win rate",
+    "played": "Duels",
+    "yourAverage": "Your avg",
+    "botAverage": "Bot avg",
+    "vsRating": "{{DIFF}} vs. the bot's rating ({{RATING}})",
+    "lastDuels": "Last duels",
+    "trend": "Your average over time",
+    "signature": "Favourite {{ZONE}}",
+    "overall": "Overall record",
+    "beaten": "Bots beaten",
+    "strongestBeaten": "Strongest beaten",
+    "favorite": "Most played",
+    "none": "No bots match this selection.",
+    "trait": {
+      "moody": "moody",
+      "steady": "steady",
+      "overconfident": "overconfident",
+      "chatty": "chatty",
+      "quiet": "quiet"
+    },
+    "sort": {
+      "label": "Sort by",
+      "strength": "Strength ascending",
+      "strengthDesc": "Strength descending",
+      "wins": "Most wins",
+      "winRate": "Best win rate",
+      "name": "Name"
+    },
+    "balanceFilter": {
+      "label": "Record",
+      "all": "All",
+      "played": "Played",
+      "unplayed": "Never played",
+      "unbeaten": "Not beaten yet",
+      "lost": "Lost against"
+    }
   }
 }
